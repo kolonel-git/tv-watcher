@@ -64,11 +64,11 @@ class _Body extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: const Caps('Cancel'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Reset'),
+            child: const Caps('Reset'),
           ),
         ],
       ),
@@ -113,11 +113,11 @@ class _Body extends StatelessWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel'),
+              child: const Caps('Cancel'),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Restore'),
+              child: const Caps('Restore'),
             ),
           ],
         ),
@@ -299,7 +299,7 @@ class _Body extends StatelessWidget {
                   help: 'Saves a JSON file. No TMDB token, no media files.',
                   control: OutlinedButton(
                     onPressed: () => _export(context),
-                    child: const Text('Export...'),
+                    child: const Caps('Export...'),
                   ),
                 ),
                 SettingRow(
@@ -307,7 +307,7 @@ class _Body extends StatelessWidget {
                   help: 'Keeps newer progress already on this computer.',
                   control: OutlinedButton(
                     onPressed: () => _import(context),
-                    child: const Text('Import...'),
+                    child: const Caps('Import...'),
                   ),
                 ),
                 SettingRow(
@@ -315,7 +315,7 @@ class _Body extends StatelessWidget {
                   help: 'Where the library database is stored.',
                   control: OutlinedButton(
                     onPressed: () => _openFolder(context),
-                    child: const Text('Open'),
+                    child: const Caps('Open'),
                   ),
                 ),
               ],
@@ -337,7 +337,7 @@ class _Body extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: () => _confirmReset(context),
                 icon: const Icon(Icons.restart_alt_rounded, size: 18),
-                label: const Text('Reset all settings'),
+                label: const Caps('Reset all settings'),
               ),
             ),
           ],

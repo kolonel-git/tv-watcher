@@ -885,10 +885,13 @@ class _PlayerPageState extends State<PlayerPage> implements PlayerCommands {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
               color: Ui.scrim,
-              borderRadius: BorderRadius.circular(Ui.rMd),
-              border: Border.all(color: Ui.outline),
+              border: Border.all(color: Ui.accent),
             ),
-            child: Text(_flash!, style: Theme.of(context).textTheme.titleSmall),
+            child: Caps(
+              _flash!,
+              style: Theme.of(context).textTheme.labelLarge
+                  ?.copyWith(color: Ui.accent),
+            ),
           ),
         ),
       ),
@@ -967,7 +970,7 @@ class _PlayerPageState extends State<PlayerPage> implements PlayerCommands {
                     child: FilledButton.icon(
                       onPressed: openFile,
                       icon: const Icon(Icons.folder_open),
-                      label: const Text('Open video file'),
+                      label: const Caps('Open video file'),
                     ),
                   ),
                 if (_hasMedia && Navigator.canPop(context)) _buildTopBar(),

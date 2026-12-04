@@ -190,7 +190,7 @@ void main() {
         expect(File(eps[0].stillFile!).existsSync(), isTrue);
         expect(eps[1].tmdbTitle, 'Lawnmower Dog');
         expect(eps[1].stillFile, isNull);
-        expect(downloads.any((u) => u.contains('/w342/poster.jpg')), isTrue);
+        expect(downloads.any((u) => u.contains('/w500/poster.jpg')), isTrue);
       },
     );
 

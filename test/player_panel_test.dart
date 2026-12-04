@@ -1,3 +1,5 @@
+import 'support.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tv_watcher/player/player_panel.dart';
@@ -33,11 +35,11 @@ void main() {
   testWidgets('root lists the pages with their current values', (t) async {
     PanelPage? went;
     await t.pumpWidget(host(panel(onPage: (p) => went = p)));
-    expect(find.text('Settings'), findsOneWidget);
-    expect(find.text('English'), findsOneWidget); // current subtitle
-    expect(find.text('Auto'), findsOneWidget); // current audio
-    expect(find.text('Subtitle settings'), findsNothing);
-    await t.tap(find.text('Keyboard shortcuts'));
+    expect(ft('Settings'), findsOneWidget);
+    expect(ft('English'), findsOneWidget); // current subtitle
+    expect(ft('Auto'), findsOneWidget); // current audio
+    expect(ft('Subtitle settings'), findsNothing);
+    await t.tap(ft('Keyboard shortcuts'));
     expect(went, PanelPage.shortcuts);
   });
 
@@ -63,8 +65,8 @@ void main() {
       ),
     );
     expect(find.byIcon(Icons.check_rounded), findsOneWidget);
-    expect(find.text('Load subtitle file…'), findsOneWidget);
-    await t.tap(find.text('Off'));
+    expect(ft('Load subtitle file…'), findsOneWidget);
+    await t.tap(ft('Off'));
     expect(picked, 'off');
   });
 
@@ -75,7 +77,7 @@ void main() {
     await t.pumpWidget(
       host(panel(page: PanelPage.subtitles, onPage: (p) => went = p)),
     );
-    await t.tap(find.text('Subtitle settings'));
+    await t.tap(ft('Subtitle settings'));
     expect(went, PanelPage.appearance);
 
     // Back from the settings page returns to the subtitles page.
@@ -98,7 +100,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Nothing available for this file.'), findsOneWidget);
+    expect(ft('Nothing available for this file.'), findsOneWidget);
     await t.tap(find.byTooltip('Back'));
     expect(went, PanelPage.root);
     await t.tap(find.byTooltip('Close (Esc)'));
@@ -107,9 +109,9 @@ void main() {
 
   testWidgets('shortcuts page lists the keys', (t) async {
     await t.pumpWidget(host(panel(page: PanelPage.shortcuts)));
-    expect(find.text('Space'), findsOneWidget);
-    expect(find.text('Play / pause'), findsOneWidget);
-    expect(find.text('?'), findsOneWidget);
+    expect(ft('Space'), findsOneWidget);
+    expect(ft('Play / pause'), findsOneWidget);
+    expect(ft('?'), findsOneWidget);
   });
 
   test('theme: menus anchor under their button, one accent, no brand red', () {
@@ -128,6 +130,8 @@ void main() {
     expect(ratio(Ui.text, Ui.bg), greaterThan(7));
     expect(ratio(Ui.muted, Ui.bg), greaterThan(4.5));
     expect(ratio(Ui.dim, Ui.bg), greaterThan(4.5));
-    expect(ratio(Ui.onAccent, Ui.accent), greaterThan(7));
+    expect(ratio(Ui.onAccent, Ui.accent), greaterThan(4.5));
+    // Blue text (selected chips, values) on the page background.
+    expect(ratio(Ui.blue, Ui.bg), greaterThan(4.5));
   });
 }

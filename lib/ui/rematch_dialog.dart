@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/database.dart';
 import '../metadata/metadata_service.dart';
 import '../metadata/tmdb_client.dart';
+import 'theme.dart';
 
 class RematchDialog extends StatefulWidget {
   const RematchDialog({super.key, required this.meta, required this.show});
@@ -114,7 +115,7 @@ class _RematchDialogState extends State<RematchDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Close'),
+          child: const Caps('Close'),
         ),
       ],
     );

@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TV Watcher - Instrument readout (detailed mockup)</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07080A;--deep:#0B0D10;--s1:#0F1114;--s2:#14171B;--pop:#090A0C;--alert:#2A0E1C;
+ --t1:#D9D9D6;--t2:#8A8C90;--t3:#7A7D82;--ln:#3A3D42;--mg:#E8508C;--mg2:#A8325F;--ok:#6FBF9A;--dg:#FF5A3C;--bl:#3D7BEA;--bl2:#26499A;--blt:rgba(61,123,234,.12);--z:1}
+*{box-sizing:border-box;margin:0;padding:0;border-radius:0}
+body{background:#030304;color:var(--t1);font:13px/1.55 'IBM Plex Mono','Courier New',monospace;letter-spacing:.03em;padding:16px}
+.cap{font:500 11px/1 'IBM Plex Mono';letter-spacing:.12em;color:#9a9ca0;margin:14px 0 8px 2px;text-transform:uppercase}
+.stage{zoom:var(--z);margin-bottom:22px}
+.sheet{width:1280px;background:var(--bg);border:1px solid var(--ln);padding:28px;position:relative}
+.screen{width:1280px;height:800px;background:var(--bg);position:relative;overflow:hidden;border:1px solid var(--ln)}
+.scan::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(0deg,rgba(255,255,255,.028) 0 1px,transparent 1px 3px)}
+svg{stroke-linecap:square;stroke-linejoin:miter}
+.ic{display:block;width:24px;height:24px}.ic svg{width:100%;height:100%;display:block;stroke-width:1.5}
+.up{text-transform:uppercase}
+.ov{font:500 11px/1.2 'IBM Plex Mono';letter-spacing:.12em;text-transform:uppercase;color:var(--t2)}
+.ov.m{color:var(--mg)}
+.grow{flex:1}
+/* ---------- primitives ---------- */
+.wm{font:500 18px/1 'IBM Plex Mono';letter-spacing:.2em;text-transform:uppercase}.wm b{color:var(--mg);font-weight:500}
+.btn{height:40px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:500 12px 'IBM Plex Mono';letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--ln);color:var(--t1);background:transparent;white-space:nowrap}
+.btn .ic{width:18px;height:18px}
+.btn.p{background:var(--mg);border-color:var(--mg);color:#0B0D10}
+.btn.d{border-color:var(--dg);color:var(--dg)}.btn.d .ic{width:16px;height:16px}
+.btn.g{border-color:transparent;padding:0 8px}.btn.g::before{content:">";color:var(--mg)}
+.btn.sm{height:32px;padding:0 12px;font-size:11px}
+.btn.f{outline:2px solid var(--mg);outline-offset:2px}
+.btn.dis{opacity:.4}
+.ib{width:44px;height:44px;display:grid;place-items:center;color:var(--t1);border:1px solid transparent}
+.ib.br{border-color:var(--ln)}.ib.on{color:var(--mg)}.ib.pp{width:48px;height:48px;border:1px solid var(--mg);color:var(--mg)}
+.chip{height:28px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ln);font:500 11px 'IBM Plex Mono';letter-spacing:.12em;text-transform:uppercase;color:var(--t1)}
+.chip.on{border-color:var(--bl);color:var(--bl);background:var(--blt)}
+.badge{display:inline-block;padding:0 6px;font:500 11px/16px 'IBM Plex Mono';letter-spacing:.1em;text-transform:uppercase}
+.badge.s{background:var(--mg);color:#0B0D10}.badge.o{border:1px solid var(--ln);color:var(--t2)}
+.sq{display:inline-block;width:6px;height:6px;background:var(--bl);margin-right:6px;vertical-align:1px}.sq.w{background:var(--mg)}.sq.x{background:var(--dg)}
+.input{height:40px;border:1px solid var(--ln);background:transparent;display:flex;align-items:center;gap:8px;padding:0 12px;color:var(--t2);font-size:13px}
+.input .ic{width:18px;height:18px}.caret{display:inline-block;width:7px;height:14px;background:var(--mg);margin-left:2px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.input.f{border-color:var(--mg)}
+.sel{height:40px;border:1px solid var(--ln);display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:13px;color:var(--t1);width:260px}
+.sel .ic{width:16px;height:16px;color:var(--t2)}
+.swt{display:inline-flex;border:1px solid var(--ln);height:24px}.swt i{font-style:normal;width:34px;display:grid;place-items:center;font:500 11px 'IBM Plex Mono';letter-spacing:.12em;color:var(--t2)}.swt i.a{background:var(--bl);color:#0B0D10}.swt i.g{background:#23262B;color:var(--t1)}
+.sl{display:flex;align-items:center;gap:10px;width:280px}.sl .cells{flex:1;display:flex;gap:2px;position:relative}.sl .cells i{flex:1;height:10px;background:#23262B}.sl .cells i.on{background:var(--bl)}.sl .cells i.hi{background:#8DB4F4}.sl b{font:500 12px 'IBM Plex Mono';color:var(--bl);min-width:44px;text-align:right;font-weight:500}
+.stp{display:flex;align-items:center;gap:6px}.stp i{width:28px;height:28px;display:grid;place-items:center;border:1px solid var(--ln);font-style:normal;color:var(--t2)}.stp b{min-width:64px;text-align:center;font:500 13px 'IBM Plex Mono';color:var(--bl)}
+.pr{display:flex;gap:2px}.pr i{width:6px;height:6px;background:#23262B}.pr i.on{background:var(--bl)}
+.pr.t i{height:4px}
+.br{position:relative}.br::before,.br::after{content:"";position:absolute;width:12px;height:12px;border:1px solid var(--mg);pointer-events:none;z-index:5}
+.br::before{left:-1px;top:-1px;border-right:0;border-bottom:0}.br::after{right:-1px;bottom:-1px;border-left:0;border-top:0}
+.hz{height:6px;background:repeating-linear-gradient(45deg,var(--mg) 0 6px,#0B0D10 6px 12px)}
+.menu{background:var(--pop);border:1px solid var(--ln);padding:6px 0;width:236px}
+.mi{height:40px;display:flex;align-items:center;gap:12px;padding:0 16px;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.mi .ic{width:18px;height:18px;color:var(--t2)}.mi.h{color:var(--mg);background:rgba(232,80,140,.08)}.mi.h::before{content:">";margin:0 -6px 0 -10px}
+.mi .ck{width:18px;color:var(--bl)}
+.menu hr{border:0;border-top:1px solid var(--ln);margin:6px 0}
+.win{background:var(--pop);border:1px solid var(--ln)}
+.win .tt{height:32px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-bottom:1px solid var(--ln);font:500 11px 'IBM Plex Mono';letter-spacing:.12em;text-transform:uppercase;color:var(--t2)}
+.win .tt .ic{width:14px;height:14px}
+.win .bd{padding:16px 18px}.win .ft{display:flex;justify-content:flex-end;gap:8px;padding:0 18px 16px}
+.win.al{background:var(--alert);border-color:var(--mg)}.win.al .tt{color:var(--mg);border-color:var(--mg)}
+.snack{background:var(--pop);border:1px solid var(--ln);padding:10px 14px;display:flex;align-items:center;gap:14px;font-size:12px}
+.tip{background:#000;border:1px solid var(--ln);padding:3px 8px;font-size:11px;letter-spacing:.06em;display:inline-block}
+.note{background:var(--s1);border-bottom:1px solid var(--ln);padding:6px 24px;font-size:12px;color:var(--t2);display:flex;align-items:center;gap:10px}
+.note .hz{width:34px;height:8px}
+/* ---------- spec sheet ---------- */
+.sheet h2{font:400 64px/.9 Anton,Impact,sans-serif;text-transform:uppercase;color:#C8C8C4;letter-spacing:0;margin:2px 0 6px;
+ -webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='e'><feTurbulence type='fractalNoise' baseFrequency='.45' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -7 5.6'/></filter><rect width='400' height='400' filter='url(%23e)'/></svg>");mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='e'><feTurbulence type='fractalNoise' baseFrequency='.45' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -7 5.6'/></filter><rect width='400' height='400' filter='url(%23e)'/></svg>")}
+.sheet h3{font:500 11px 'IBM Plex Mono';letter-spacing:.1em;text-transform:uppercase;color:var(--t2);margin:22px 0 10px;border-bottom:1px solid var(--ln);padding-bottom:6px}
+.sheet p.l{color:var(--t2);max-width:880px}
+.sw{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}.sw div{border:1px solid var(--ln);padding:8px;font-size:11px;letter-spacing:.06em;line-height:1.4}.sw i{display:block;height:34px;margin-bottom:6px;border:1px solid var(--ln)}
+table.t{width:100%;border-collapse:collapse;font-size:12px}table.t td,table.t th{border-bottom:1px dotted var(--ln);padding:5px 8px;text-align:left;vertical-align:top}table.t th{color:var(--t2);font-weight:500;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px}.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+.dec{counter-reset:d}.dec li{list-style:none;margin:0 0 8px;padding-left:34px;position:relative;color:var(--t1)}.dec li::before{counter-increment:d;content:"0" counter(d);position:absolute;left:0;color:var(--mg)}.dec li span{color:var(--t2)}
+/* ---------- app screens ---------- */
+.appbar{height:64px;display:flex;align-items:center;gap:8px;padding:0 12px 0 24px;border-bottom:1px solid var(--ln);position:relative;z-index:3}
+.appbar .input{width:280px}
+.cont{padding:14px 24px 14px}
+.hd{font:500 12px 'IBM Plex Mono';letter-spacing:.12em;text-transform:uppercase;margin:0 0 12px;display:flex;align-items:baseline;gap:10px}.hd small{font-size:11px;color:var(--t3);letter-spacing:.1em}
+.crow{display:flex;gap:16px;height:182px;overflow:hidden}
+.cc{width:256px;flex:none}.thumb{height:144px;position:relative;overflow:hidden;background:#000;border:1px solid var(--ln)}
+.thumb svg.art{width:100%;height:100%;display:block;filter:saturate(.9) contrast(1.05)}
+.thumb .pl{position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.2)}.thumb .pl .ic{width:40px;height:40px}
+.thumb .pr{position:absolute;left:6px;right:6px;bottom:6px}.thumb .tm{position:absolute;right:6px;top:6px;background:rgba(0,0,0,.7);padding:0 6px;font-size:11px;letter-spacing:.1em}
+.thumb,.pc .im,.ep .st{z-index:61}
+.cc h4{font:500 13px/1.3 'IBM Plex Mono';margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cc p{font-size:11px;color:var(--t2)}
+.grid{padding:14px 24px;display:grid;grid-template-columns:repeat(6,1fr);gap:18px 16px}
+.pc .im{aspect-ratio:2/3;position:relative;overflow:hidden;border:1px solid var(--ln);background:var(--s1)}
+.pc .im svg.art{width:100%;height:100%;display:block;filter:saturate(.9) contrast(1.05)}
+.pc.w .im svg.art{filter:grayscale(1) brightness(.72) contrast(1.1)}
+.pc .rs{position:absolute;left:0;right:0;bottom:0;height:4px;background:#23262B;z-index:4}.pc .rs i{display:block;height:100%;background:var(--mg)}
+.pc .badge{position:absolute;left:6px;top:6px;z-index:4}
+.pc h5{font:500 13px/1.3 'IBM Plex Mono';margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pc p{font-size:11px;color:var(--t3)}
+.pc.hv .im{border-color:var(--mg)}
+/* show page */
+.hero{position:relative;height:420px;overflow:hidden;border-bottom:1px solid var(--ln)}
+.hero .bg{position:absolute;inset:0}.hero .bg svg{width:100%;height:100%;display:block;filter:saturate(.6) contrast(1.1)}
+.hero .bg::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,var(--bl2),var(--mg));mix-blend-mode:multiply;opacity:.7;z-index:1}
+.hero .g1{position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,8,10,.94) 0,rgba(7,8,10,.6) 45%,rgba(7,8,10,.15) 100%);z-index:2}
+.hero .g2{position:absolute;left:0;right:0;bottom:0;height:140px;background:linear-gradient(180deg,transparent,var(--bg));z-index:2}
+.hero .bar{position:absolute;left:0;right:0;top:0;height:64px;display:flex;align-items:center;padding:0 12px;z-index:5;gap:8px}
+.hero .tx{position:absolute;left:48px;bottom:44px;width:640px;z-index:5}
+.hero h1{font:400 92px/.9 Anton,Impact,sans-serif;text-transform:uppercase;color:#C8C8C4;letter-spacing:0;margin:0 0 12px;
+ -webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='e'><feTurbulence type='fractalNoise' baseFrequency='.45' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -7 5.6'/></filter><rect width='400' height='400' filter='url(%23e)'/></svg>");mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='e'><feTurbulence type='fractalNoise' baseFrequency='.45' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -7 5.6'/></filter><rect width='400' height='400' filter='url(%23e)'/></svg>")}
+.hero .meta{display:flex;gap:16px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--t2)}.hero .meta b{color:var(--bl);font-weight:500}
+.hero p.d{color:var(--t1);font-size:13px;line-height:1.6;max-width:540px;margin:10px 0 16px}
+.ctr{display:flex;align-items:center;gap:8px;padding:12px 48px;border-bottom:1px solid var(--ln)}
+.ep{display:grid;grid-template-columns:56px 224px 1fr;gap:20px;padding:14px 48px;border-bottom:1px dotted var(--ln);align-items:start}
+.ep .n{font:400 40px/1 Anton,Impact;color:var(--t3);padding-top:36px}
+.ep .st{position:relative;width:224px;height:126px;border:1px solid var(--ln);overflow:hidden;background:#000}.ep .st svg.art{width:100%;height:100%;display:block;filter:saturate(.9) contrast(1.05)}
+.ep .st .pr{position:absolute;left:6px;right:6px;bottom:6px}
+.ep h4{font:500 14px/1.3 'IBM Plex Mono'}.ep .rt{font-size:11px;color:var(--t2);letter-spacing:.1em;margin:3px 0 6px}.ep .ov2{font-size:12px;color:var(--t2);line-height:1.55;max-width:600px}
+.ep.cur{background:linear-gradient(90deg,rgba(61,123,234,.08),transparent 70%)}
+/* player */
+.player{background:#000}
+.vid{position:absolute;inset:0}.vid svg{width:100%;height:100%;display:block;filter:grayscale(1) contrast(1.25) brightness(.95)}
+.vid::after{content:"";position:absolute;inset:0;background:var(--mg);mix-blend-mode:multiply;opacity:.12}
+.ptop{position:absolute;left:0;right:0;top:0;height:92px;display:flex;align-items:flex-start;gap:8px;padding:14px 16px;background:linear-gradient(180deg,rgba(0,0,0,.78),transparent);z-index:3}
+.ptop .tt{padding-top:10px;font:500 14px/1.3 'IBM Plex Mono';letter-spacing:.06em;text-transform:uppercase}.ptop .tt span{color:var(--t2);font-weight:400;margin-left:10px;font-size:12px}
+.flash{position:absolute;left:50%;top:62px;transform:translateX(-50%);padding:4px 14px;background:rgba(0,0,0,.8);border:1px solid var(--mg);color:var(--mg);font:500 11px 'IBM Plex Mono';letter-spacing:.12em;text-transform:uppercase;z-index:4}
+.subs{position:absolute;left:0;right:0;bottom:176px;text-align:center;z-index:2}.subs span{font:500 24px/1.4 system-ui,'Segoe UI',Arial,sans-serif;color:#fff;text-shadow:0 0 4px #000,1px 1px 0 #000,-1px -1px 0 #000;letter-spacing:.02em}
+.cbar{position:absolute;left:0;right:0;bottom:0;padding:44px 16px 10px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.88));z-index:3}
+.srow{display:flex;align-items:center;gap:12px;padding:0 8px;font:500 12px 'IBM Plex Mono';letter-spacing:.06em}
+.seek{flex:1;height:10px;display:flex;gap:2px;position:relative}.seek i{flex:1;background:rgba(255,255,255,.2)}.seek i.on{background:var(--bl)}.seek i.hi{background:var(--mg)}
+.seek em{position:absolute;top:-4px;width:10px;height:18px;background:var(--mg);left:28%;margin-left:-5px}
+.seek s{position:absolute;top:-6px;bottom:-6px;border-left:1px solid #fff;opacity:.9}
+.irow{display:flex;align-items:center;gap:2px;margin-top:4px}
+.cone{width:96px;height:20px;margin-left:2px;align-self:center}
+.panel{position:absolute;right:16px;bottom:128px;width:360px;background:var(--pop);border:1px solid var(--ln);padding:0;z-index:5}
+.panel .ph{height:44px;display:flex;align-items:center;gap:6px;padding:0 6px;border-bottom:1px solid var(--ln);font:500 11px 'IBM Plex Mono';letter-spacing:.12em;text-transform:uppercase}
+.panel .ph .ib{width:36px;height:36px}.panel .ph .ic{width:20px;height:20px}
+.prw{padding:11px 18px;border-bottom:1px dotted var(--ln)}.prw>b{display:block;font:500 11px 'IBM Plex Mono';letter-spacing:.12em;text-transform:uppercase;color:var(--t2);margin-bottom:8px}
+.prw .r2{display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.prw.lk{display:flex;align-items:center;gap:12px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;height:48px;padding:0 18px}.prw.lk .ic{width:20px;height:20px;color:var(--t2)}.prw.lk .hint{margin-left:auto;color:var(--t3);font-size:11px}
+.next{position:absolute;right:16px;bottom:128px;width:340px;background:var(--pop);border:1px solid var(--ln);padding:12px;z-index:5}
+.next .r{display:flex;gap:10px}.next .th{width:104px;height:58px;border:1px solid var(--ln);overflow:hidden}.next .th svg{width:100%;height:100%;display:block;filter:grayscale(1) contrast(1.2)}
+/* settings */
+.scol{width:760px;margin:0 auto;padding:22px 0 0}
+.sec{border:1px solid var(--ln);margin-bottom:18px;background:var(--s1)}
+.sec .sh{height:34px;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--ln);font:500 11px 'IBM Plex Mono';letter-spacing:.12em;text-transform:uppercase;color:var(--t2)}
+.sec .sh em{font-style:normal;color:var(--bl)}
+.sr{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:11px 16px;border-bottom:1px dotted var(--ln)}.sr:last-child{border:0}
+.sr .a b{display:block;font:500 13px 'IBM Plex Mono'}.sr .a span{font-size:11px;color:var(--t2)}
+.sr.dim{opacity:.45}
+/* empty / loading */
+.empty{display:grid;place-items:center;height:230px;border:1px solid var(--ln);position:relative;background:var(--s1)}
+.xh{width:70px;height:70px;position:relative;margin:0 auto 12px}.xh::before,.xh::after{content:"";position:absolute;background:var(--t3)}.xh::before{left:50%;top:0;bottom:0;width:1px}.xh::after{top:50%;left:0;right:0;height:1px}
+.xh i{position:absolute;inset:14px;border:1px solid var(--t3);border-radius:50%}
+.skel{display:flex;gap:2px;height:10px;margin:6px 0}.skel i{flex:1;background:#1a1d21}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.6);z-index:20}
+</style></head><body>
+<script src="common.js"></script>
+<script>
+const X={
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12l5 5L20 6"/></svg>',
+ more:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>',
+ swap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 5v14M8 5L5 8M8 5l3 3M16 19V5M16 19l-3-3M16 19l3-3"/></svg>',
+ chevL:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 5l-7 7 7 7"/></svg>',
+ rt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 5l7 7-7 7"/></svg>',
+ sel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7l2 2 3-3M4 14l2 2 3-3M12 7h8M12 14h8"/></svg>',
+ refresh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v5h-5"/></svg>',
+ help:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .8-1 1.7M12 17v.5"/></svg>',
+ plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 5v14M5 12h14"/></svg>',
+ down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M7 10l5 5 5-5"/></svg>',
+ trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"/></svg>',
+ circle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="8"/><path d="M10 9v6l5-3z" fill="currentColor"/></svg>',
+};
+const E={...ICON,...X};
+const I=(k,s)=>`<span class="ic" ${s?`style="width:${s}px;height:${s}px"`:''}>${E[k]}</span>`;
+const PAL=[['#14161a','#9a9c9f','#2a2d33','#1c1e23','#07080a'],['#2a2d33','#c8c8c4','#4a4d52','#1a1c20','#0b0d10'],['#101214','#8a8c90','#2a2d33','#181a1e','#d9d9d6']];
+const CPAL=[['#2f5d62','#f2c879','#1d3b40','#12272b','#0a1416'],['#7a3b4f','#f4d6a0','#4c2231','#2c121c','#12070b'],['#8a6a2b','#f6e7b4','#5a4418','#352808','#140e03'],['#3b4a7a','#e8d9ff','#252f55','#141a33','#080a18'],['#5b6b3a','#f1efc2','#3b4624','#222914','#0d1006'],['#8a4a2b','#ffd9b0','#5a2f18','#331a0b','#140803']];
+const art=(i,w=200,h=300)=>`<svg class="art" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice">${posterSVG(i,CPAL[i%6],w,h).replace(/<\/?svg[^>]*>/g,'')}</svg>`;
+const wide=(i,w=256,h=144)=>`<svg class="art" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice">${sceneSVG(CPAL[i%6],w,h).replace(/<\/?svg[^>]*>/g,'')}</svg>`;
+const cells=(n,on,hi=true)=>Array.from({length:n},(_,i)=>`<i class="${i<on?(hi&&i===on-1?'hi':'on'):''}"></i>`).join('');
+const pr=(n,f,cls='')=>`<div class="pr ${cls}">${cells(n,Math.round(n*f),false).replace(/class="on"/g,'class="on"')}</div>`;
+const sw=(on)=>`<span class="swt"><i class="${on?'g':'a'}">OFF</i><i class="${on?'a':'g'}">ON</i></span>`;
+const slider=(n,on,val)=>`<div class="sl"><div class="cells">${cells(n,on)}</div><b>${val}</b></div>`;
+const stp=(v)=>`<div class="stp"><i>−</i><b>${v}</b><i>+</i></div>`;
+const wm=`<span class="wm"><b>[</b>TV WATCHER<b>]</b></span>`;
+const menu=(items)=>items.map(it=>it==='-'?'<hr>':`<div class="mi ${it[2]?'h':''}">${it[3]!=null?`<span class="ck">${it[3]}</span>`:I(it[0])}<span>${it[1]}</span></div>`).join('');
+const frame=(w)=>document.write(w);
+function mount(id,html){document.getElementById(id).innerHTML=html}
+</script>
+
+<!-- ============ SPEC SHEET ============ -->
+<div class="cap">00 · Spec sheet — tokens, components, decisions</div>
+<div class="stage"><div class="sheet" id="spec"></div></div>
+<div class="cap">01 · Home</div><div class="stage"><div class="screen scan" id="s1"></div></div>
+<div class="cap">02 · Show page</div><div class="stage"><div class="screen scan" id="s2"></div></div>
+<div class="cap">03 · Player — controls, subtitles, next-episode card</div><div class="stage"><div class="screen player" id="s3"></div></div>
+<div class="cap">04 · Player — settings panel (Playback page)</div><div class="stage"><div class="screen player" id="s4"></div></div>
+<div class="cap">05 · Settings</div><div class="stage"><div class="screen scan" id="s5"></div></div>
+<div class="cap">06 · Panel pages, dialogs, menus and states</div><div class="stage"><div class="sheet" id="s6"></div></div>
+
+<script>
+// ---------------- 00 SPEC ----------------
+mount('spec',`
+<h2>Instrument readout</h2>
+<p class="l">Same screens, same components, same behaviour as today. Only the look changes: near-black greys, monospace, 1px outlines, square corners, and two signal colours. Pink marks action and attention (primary button, focus, the current playhead, NEW, warnings). Blue marks state and data (selected chips, watched and progress cells, slider and stepper values, switches, menu checks). Greys carry everything else.</p>
+
+<h3>Colour</h3>
+<div class="sw">
+ <div><i style="background:#07080A"></i>bg #07080A<br>scaffold</div><div><i style="background:#0F1114"></i>surface #0F1114<br>panels, search</div>
+ <div><i style="background:#14171B"></i>selected #14171B<br>hover/selected row</div><div><i style="background:#090A0C"></i>popover #090A0C<br>menus, dialogs, panel</div>
+ <div><i style="background:#D9D9D6"></i>text #D9D9D6<br>14:1 on bg</div><div><i style="background:#8A8C90"></i>muted #8A8C90<br>5.7:1 secondary</div>
+ <div><i style="background:#7A7D82"></i>dim #7A7D82<br>4.8:1 tertiary text</div><div><i style="background:#3A3D42"></i>line #3A3D42<br>all 1px borders</div>
+ <div><i style="background:#E8508C"></i>accent #E8508C<br>focus, progress, primary</div><div><i style="background:#A8325F"></i>accent deep #A8325F<br>filled cells, bars</div>
+ <div><i style="background:#2A0E1C"></i>alert #2A0E1C<br>warning/error panel</div><div><i style="background:#FF3B6B"></i>danger #FF5A3C<br>destructive, never the pink</div>
+ <div><i style="background:#3D7BEA"></i>blue #3D7BEA<br>selected, values, watched</div><div><i style="background:#26499A"></i>blue deep #26499A<br>tints and hero gradient only</div>
+ <div><i style="background:#0B0D10"></i>on-accent #0B0D10<br>text on magenta</div><div><i style="background:linear-gradient(90deg,#3D7BEA,#E8508C)"></i>cone volume<br>blue to pink (recoloured)</div>
+</div>
+<p class="l" style="margin-top:8px">Rules: pink + blue together stay under ~15% of any screen · exactly two hues, never a third · never colour alone (always with text or an icon) · pink = do/now/attention, blue = state/data · no gradients except existing scrims, the hero tint and the volume cone · tertiary grey #55585C from the guide is not used for text (fails contrast); #7A7D82 replaces it.</p>
+
+<h3>Type, shape, space, motion</h3>
+<div class="two"><table class="t">
+ <tr><th>Role</th><th>Spec</th></tr>
+ <tr><td>UI font</td><td>IBM Plex Mono 400/500 (bundled, OFL)</td></tr>
+ <tr><td>Display (show title only)</td><td>Anton 92px, uppercase, eroded mask — the one loud element per screen</td></tr>
+ <tr><td>Wordmark</td><td>Plex Mono 500 18px, tracking .2em, magenta [ ] brackets</td></tr>
+ <tr><td>Title / body</td><td>13px / 1.55, tracking .03em · episode & show names stay sentence case</td></tr>
+ <tr><td>Labels, chips, buttons, menu rows</td><td>11–12px uppercase, tracking .1em · 11px is the floor everywhere</td></tr>
+ <tr><td>Numbers, times</td><td>tabular; timestamps in [00:12:33] form in the player and Continue cards</td></tr>
+</table><table class="t">
+ <tr><th>Token</th><th>Spec</th></tr>
+ <tr><td>Volume cone</td><td>symmetric wedge, vertically centred on the volume icon; fill runs blue (low) to pink (high); square white thumb</td></tr>
+ <tr><td>Radius</td><td>0 everywhere, including slider thumbs and switches</td></tr>
+ <tr><td>Borders</td><td>1px #3A3D42 · focus/active 1px magenta · focus ring 2px magenta, offset 2</td></tr>
+ <tr><td>Elevation</td><td>none. Menus/dialogs/panel: solid #090A0C + 1px border</td></tr>
+ <tr><td>Spacing</td><td>unchanged 4/8/12/16/24/32 · controls 40 (32 compact) · icon buttons 44</td></tr>
+ <tr><td>Motion</td><td>instant hover; 80–150ms state; 1s caret blink; no easing curves/bounce; reduced-motion removes blink</td></tr>
+ <tr><td>Texture</td><td>2px scanlines at 3% on chrome screens, never over video · switchable</td></tr>
+</table></div>
+
+<h3>Components</h3>
+<div class="three">
+ <div><div class="ov" style="margin-bottom:8px">Buttons</div><div class="row"><span class="btn p">${I('play')} Resume</span><span class="btn">Secondary</span><span class="btn d">${I('trash')} Clear</span><span class="btn g">Ghost</span><span class="btn f">Focus</span><span class="btn p dis">Disabled</span></div>
+  <div class="ov" style="margin:16px 0 8px">Icon buttons · tooltip</div><div class="row"><span class="ib br">${I('search')}</span><span class="ib br on">${I('gear')}</span><span class="ib br">${I('full')}</span><span class="tip">SETTINGS (ESC)</span></div>
+  <div class="ov" style="margin:16px 0 8px">Chips · badges · status</div><div class="row"><span class="chip">S1</span><span class="chip on">S3</span><span class="chip">${I('check',14)} Hide watched</span><span class="badge s">New</span><span class="badge o"><i class="sq"></i>Watched</span><span class="badge o"><i class="sq x"></i>Missing</span></div></div>
+ <div><div class="ov" style="margin-bottom:8px">Input · select · switch</div><div class="input f" style="margin-bottom:8px">${I('search')}<span style="color:var(--t1)">harb</span><span class="caret"></span></div>
+  <div class="row" style="gap:10px;margin-bottom:12px"><div class="sel"><span>Recently watched</span>${I('down')}</div></div><div class="row">${sw(1)} ${sw(0)}</div>
+  <div class="ov" style="margin:16px 0 8px">Slider · stepper</div>${slider(24,15,'30 s')}<div style="height:10px"></div>${stp('+0.3 s')}</div>
+ <div><div class="ov" style="margin-bottom:8px">Progress · frame · alert</div><div class="ov" style="margin-bottom:4px">Cells (episode 28%)</div>${pr(30,.28)}<div class="ov" style="margin:10px 0 4px">Thin, on artwork</div>${pr(36,.6,'t')}
+  <div class="br" style="margin-top:16px;border:1px solid var(--ln);padding:12px">Focused / hovered tile gets corner brackets</div>
+  <div style="margin-top:12px;background:var(--alert);border:1px solid var(--mg);padding:10px 12px;font-size:12px"><div class="hz" style="margin-bottom:8px"></div><span style="color:var(--mg)">${I('warn',14)}</span> 2 files missing. Rescan?</div></div>
+</div>
+
+<h3>Decisions I need from you</h3>
+<ol class="dec">
+ <li>Uppercase policy: <span>only chrome (labels, buttons, chips, menu rows, headings) is uppercase; your content (show/episode names, descriptions) keeps its case. OK?</span></li>
+ <li>Show title in the eroded Anton display face on the show page hero (the single loud element). <span>Everything else stays mono. Keep or drop?</span></li>
+ <li>Dialog/panel title bars like a terminal window with × (shown in 06). <span>Optional ".EXE" flavour (e.g. RESUME.EXE) — I left it out.</span></li>
+ <li>Scanline texture on chrome screens at 3%, off over video. <span>Add a Settings switch "Texture", default on?</span></li>
+ <li>Segmented seek bar and cell sliders. <span>Look is cells; behaviour stays continuous (drag any position, keyboard unchanged).</span></li>
+ <li>Posters carry meaning: unwatched and new stay in full colour, watched drop to greyscale, a resumable show gets a thin pink progress strip. <span>No scanlines or duotone over artwork. One cheap colour filter at draw time; files untouched.</span></li>
+ <li>Subtitles keep their own typeface (default sans) so dialogue stays readable. <span>The user's subtitle settings still win.</span></li>
+ <li>Interaction states: hover = corner brackets; keyboard focus = brackets plus a 2px pink ring. <span>Destructive actions use a separate warm red-orange, an icon and a verb.</span></li>
+ <li>Dark only, no light mode. <span>Cone volume slider is recoloured blue to pink.</span></li>
+ <li>Two accents, pink and blue (your request; the original guide allows only pink). <span>Pink = action and attention. Blue = selected, progress, values, switches, checks. Green and the guide's info blue are dropped.</span></li>
+ <li>New bundled fonts: IBM Plex Mono + Anton (both OFL), replacing Poppins.</li>
+</ol>`);
+
+// ---------------- 01 HOME ----------------
+const conts=CONTINUE.concat([['Paper Moons','S02E03','Half Light',0.35,'00:15:41']]).map((c,i)=>`<div class="cc"><div class="thumb">${wide(i)}<div class="pl">${I('circle')}</div><span class="tm">[${c[4]}]</span><div class="pr">${pr(36,Math.max(c[3],.03),'t')}</div></div><h4>${c[0]}</h4><p>${c[1]} · ${c[2]}</p></div>`).join('');
+const grid=SHOWS.map((s,i)=>`<div class="pc ${s[3]===1?'w':''} ${i===2?'hv br':''}"><div class="im">${art(i)}${s[3]===0?'<span class="badge s">New</span>':''}${s[3]===1?'<span class="badge o" style="background:rgba(0,0,0,.75)"><i class="sq"></i>Watched</span>':''}${s[3]>0&&s[3]<1?`<div class="rs"><i style="width:${s[3]*100}%"></i></div>`:''}</div><h5>${s[0]}</h5><p>${s[2]} episodes</p></div>`).join('');
+mount('s1',`
+<div class="appbar">${wm}<span class="grow"></span><div class="input">${I('search')}<span>Search shows</span></div>
+ <span class="ib">${I('swap')}</span><span class="btn g" style="height:40px">${I('help',18)} 3 unsorted</span><span class="ib br on">${I('more')}</span></div>
+<div class="menu" style="position:absolute;right:12px;top:60px;z-index:20">${menu([['refresh','Rescan library'],['folder','Library folders',1],['help','Unsorted files'],'-',['play','Play a single file'],['gear','Settings']])}</div>
+<div class="note"><span class="hz"></span>2 show(s) need a manual match: open the show, menu, Re-match.</div>
+<div class="cont"><div class="hd">Continue watching <small>5 titles</small></div><div class="crow">${conts}</div></div>
+<div class="grid">${grid}</div>`);
+
+// ---------------- 02 SHOW ----------------
+const eps=[[7,'The Quiet Pier','44 min',.28,'Ten minutes in, the ferry is still tied up and nobody on the dock will say why. Mara follows the only person who will talk.',1],[8,'The Tide Table','46 min',0,'A missing logbook sends the crew back to the harbour office, where the records have been rearranged overnight.',0]];
+mount('s2',`
+<div class="hero"><div class="bg">${wide(1,1280,420)}</div><div class="g1"></div><div class="g2"></div>
+ <div class="bar"><span class="ib">${I('chevL')}</span><span class="grow"></span><span class="ib">${I('more')}</span></div>
+ <div class="tx"><h1>Harbor Lights</h1><div class="meta"><span>2019</span><span>4 seasons</span><span>38 episodes</span><span><b>Resume</b> S3E7</span></div>
+  <p class="d">A ferry crew keeps a small northern harbour running through one long winter, and slowly learns what the tide has been hiding.</p>
+  <span class="btn p br" style="height:44px">${I('play')} Resume S3E7 [00:12:33]</span></div></div>
+<div class="ctr"><span class="chip">S1</span><span class="chip">S2</span><span class="chip on">S3</span><span class="chip">S4</span><span class="grow"></span>
+ <span class="chip">${I('check',14)} Hide watched</span><span class="btn sm">${I('sel',16)} Select</span><span class="ib">${I('more')}</span></div>
+${eps.map(e=>`<div class="ep ${e[5]?'cur':''}"><div class="n">${String(e[0]).padStart(2,'0')}</div><div class="st">${wide(e[0],224,126)}<div class="pl" style="position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.2);color:#fff">${I('circle',36)}</div>${e[3]?`<div class="pr">${pr(32,e[3],'t')}</div>`:''}</div>
+ <div><div style="display:flex;align-items:center;gap:8px"><h4 class="grow">${e[1]}</h4><span class="ib" style="color:${e[5]?'var(--bl)':'var(--t2)'}">${I('check')}</span><span class="ib">${I('more')}</span></div>
+ <div class="rt">[${e[2].replace(' min',':00')}] · S3E${e[0]}</div><p class="ov2">${e[4]}</p></div></div>`).join('')}`);
+
+// ---------------- 03/04 PLAYER ----------------
+const cone=`<svg class="cone" viewBox="0 0 96 20"><defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#3D7BEA"/><stop offset="1" stop-color="#E8508C"/></linearGradient></defs><path d="M2 10 L94 1 L94 19 Z" fill="rgba(255,255,255,.16)"/><path d="M2 10 L68 3.5 L68 16.5 Z" fill="url(#cg)"/><rect x="64" y="2" width="8" height="16" fill="#fff"/></svg>`;
+const pcommon=(extra)=>`<div class="vid">${sceneArt()}</div>
+<div class="ptop"><span class="ib">${I('chevL')}</span><div class="tt">Harbor Lights<span>S3E7 · The Quiet Pier</span></div></div>
+<div class="flash">Speed 1.25x</div><div class="subs"><span>We shouldn't be out here after dark.</span></div>${extra}
+<div class="cbar"><div class="srow"><span>[00:12:33]</span><div class="seek">${Array.from({length:90},(_,i)=>`<i class="${i<25?(i===24?'hi':'on'):''}"></i>`).join('')}<em></em><s style="left:14%"></s><s style="left:92%"></s><span class="tip" style="position:absolute;left:58%;bottom:22px;transform:translateX(-50%)">[00:31:07]</span></div><span>[00:44:10]</span></div>
+ <div class="irow"><span class="ib">${I('back')}</span><span class="ib pp">${I('pause')}</span><span class="ib">${I('fwd')}</span><span class="ib">${I('next')}</span><span class="ib" style="margin-left:6px">${I('vol')}</span>${cone}<span class="grow"></span>
+  <span class="ib">${I('subs')}</span><span class="ib">${I('audio')}</span><span class="ib on">${I('gear')}</span><span class="ib">${I('folder')}</span><span class="ib">${I('full')}</span></div></div>`;
+function sceneArt(){return `<svg viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice">${sceneSVG(PAL[0]).replace(/<\/?svg[^>]*>/g,'')}</svg>`}
+mount('s3',pcommon(`<div class="next"><div class="ov m" style="margin-bottom:8px">Next episode · playing in 8 s</div><div class="r"><div class="th">${wide(2,104,58)}</div><div><b style="font-weight:500">The Tide Table</b><div style="font-size:11px;color:var(--t2)">S3E8 · [00:46:00]</div></div></div>
+ <div style="margin:10px 0 4px">${pr(32,.75,'t')}</div><div class="row" style="margin-top:10px"><span class="btn p sm">${I('next',16)} Play now</span><span class="btn sm">Cancel</span></div></div>`));
+mount('s4',pcommon(`<div class="panel"><div class="ph"><span class="ib">${I('chevL')}</span><span>Playback</span><span class="grow"></span><span class="ib">${I('close')}</span></div>
+ <div class="prw"><b>Speed</b><div class="row" style="gap:6px"><span class="chip">0.75x</span><span class="chip">1x</span><span class="chip on">1.25x</span><span class="chip">1.5x</span><span class="chip">2x</span></div></div>
+ <div class="prw"><b>Aspect ratio</b><div class="row" style="gap:6px"><span class="chip on">Auto</span><span class="chip">16:9</span><span class="chip">4:3</span><span class="chip">21:9</span><span class="chip">Zoom</span></div></div>
+ <div class="prw"><div class="r2"><span>Subtitle delay</span>${stp('+0.3 s')}</div></div>
+ <div class="prw"><div class="r2"><span>Audio delay</span>${stp('0.0 s')}</div></div>
+ <div class="prw"><div class="r2"><span>Hardware decoding</span>${sw(1)}</div></div>
+ <div class="prw" style="border:0"><span class="btn sm">Reset playback options</span></div></div>`));
+
+// ---------------- 05 SETTINGS ----------------
+const sr=(t,h,c,d)=>`<div class="sr ${d?'dim':''}"><div class="a"><b>${t}</b>${h?`<span>${h}</span>`:''}</div>${c}</div>`;
+const sc=(n,t,rows)=>`<div class="sec"><div class="sh">${t}</div>${rows}</div>`;
+mount('s5',`<div class="appbar"><span class="ib">${I('chevL')}</span><span class="hd" style="margin:0 0 0 4px;font-size:13px">Settings</span></div>
+<div class="scol">
+${sc('01','Playback',
+ sr('Autoplay next episode','Start the next episode when this one ends.',sw(1))+
+ sr('Card appears before the end','How long before the end the next-episode card shows.',slider(24,10,'30 s'))+
+ sr('Countdown length','',slider(24,6,'10 s'))+
+ sr('When an episode was left partway','',`<div class="sel"><span>Resume automatically</span>${I('down')}</div>`)+
+ sr('Skip step','',`<div class="sel"><span>10 seconds</span>${I('down')}</div>`)+
+ sr('Hide controls after','',slider(24,7,'3 s')))}
+${sc('02','Library',
+ sr('Metadata language','Overrides the .env value.',`<div class="sel"><span>English (US)</span>${I('down')}</div>`)+
+ sr('Home sort order','',`<div class="sel"><span>Recently watched</span>${I('down')}</div>`)+
+ sr('Show specials','',sw(1)))}
+${sc('03','Data',sr('Back up progress and settings','Saves a JSON file. No TMDB token, no media files.',`<span class="btn sm">Export</span>`)+sr('Restore from a backup','Keeps newer progress already on this computer.',`<span class="btn sm">Import</span>`))}
+</div>`);
+
+// ---------------- 06 PANELS, DIALOGS, STATES ----------------
+const pnl=(t,rows,back=1)=>`<div class="win"><div class="ph" style="height:44px;display:flex;align-items:center;gap:6px;padding:0 6px;border-bottom:1px solid var(--ln);font:500 11px 'IBM Plex Mono';letter-spacing:.12em;text-transform:uppercase">${back?`<span class="ib" style="width:36px;height:36px">${I('chevL',20)}</span>`:'<span style="width:12px"></span>'}<span>${t}</span><span class="grow"></span><span class="ib" style="width:36px;height:36px">${I('close',20)}</span></div>${rows}</div>`;
+const lk=(i,t,h)=>`<div class="prw lk">${I(i)}<span>${t}</span><span class="hint">${h||''}</span>${I('rt',18)}</div>`;
+const kb=(a,b)=>`<div class="prw" style="padding:7px 18px"><div class="r2"><span style="color:var(--t2)">${b}</span><span class="chip" style="height:22px;font-size:11px">${a}</span></div></div>`;
+mount('s6',`
+<div class="three">
+ <div><div class="ov" style="margin-bottom:8px">Player panel · root</div>${pnl('Settings',lk('subs','Subtitles','English full')+lk('audio','Audio','English 5.1')+lk('gear','Playback','1.25x')+lk('help','Keyboard shortcuts','?'),0)}</div>
+ <div><div class="ov" style="margin-bottom:8px">Player panel · subtitles</div>${pnl('Subtitles',`<div class="mi h" style="height:40px"><span class="ck">${I('check',16)}</span><span>English full</span></div><div class="mi" style="height:40px"><span class="ck"></span><span>English SDH</span></div><div class="mi" style="height:40px"><span class="ck"></span><span>Off</span></div><hr style="border:0;border-top:1px solid var(--ln)"><div class="mi" style="height:40px">${I('folder')}<span>Load subtitle file…</span></div><div class="mi" style="height:40px">${I('gear')}<span>Subtitle settings</span></div>`)}</div>
+ <div><div class="ov" style="margin-bottom:8px">Player panel · shortcuts</div>${pnl('Keyboard shortcuts',kb('Space','Play / pause')+kb('← →','Back / forward 10 s')+kb('[ ]','Speed down / up')+kb('Z X','Subtitle delay')+kb('N','Next episode')+kb('Esc','Close panel, leave fullscreen'))}</div>
+</div>
+<h3>Dialogs, sort menu, snackbars</h3>
+<div class="three" style="align-items:start">
+ <div class="win"><div class="tt"><span>Resume playback?</span>${I('close')}</div><div class="bd">You stopped at <span style="color:var(--mg)">[00:12:33]</span>.</div><div class="ft"><span class="btn">Start over</span><span class="btn p f">Resume</span></div></div>
+ <div class="win al"><div class="tt"><span>${I('warn',14)} File not found</span>${I('close')}</div><div class="bd"><div class="hz" style="margin-bottom:12px"></div>This file was moved, renamed or deleted:<br><span style="color:var(--t2);word-break:break-all">D:\\TV\\Harbor Lights\\S03E07.mkv</span><br><br>Rescan to update the library.</div><div class="ft"><span class="btn">Close</span><span class="btn p">Rescan</span></div></div>
+ <div class="menu" style="width:260px">${menu([['', 'A–Z',0,''],['', 'Recently watched',1,I('check',16)],['', 'Recently added',0,''],['', 'Most episodes',0,'']])}</div>
+</div>
+<div class="three" style="margin-top:18px;align-items:start">
+ <div class="snack"><span>Cleared show metadata</span><span class="grow"></span><span class="btn g sm">Undo</span></div>
+ <div class="snack" style="border-color:var(--mg);background:var(--alert)"><span style="color:var(--mg)">${I('warn',16)}</span><span>Refresh failed (offline?)</span></div>
+ <div class="snack"><span class="sq"></span><span>Backup saved.</span></div>
+</div>
+<h3>Empty and loading states</h3>
+<div class="two">
+ <div class="empty"><div style="text-align:center"><div class="xh"><i></i></div><div class="ov" style="color:var(--t1)">No shows yet</div><p style="color:var(--t2);margin:6px 0 14px">Add a folder with your TV episodes to begin.</p><span class="btn p">${I('plus')} Add folder</span><span class="caret" style="margin-left:10px;vertical-align:-3px"></span></div></div>
+ <div class="empty" style="place-items:start;padding:18px"><div style="width:100%"><div class="ov" style="margin-bottom:10px">Loading…<span class="caret"></span></div><div class="skel">${Array.from({length:60},()=>'<i></i>').join('')}</div><div class="skel">${Array.from({length:40},()=>'<i></i>').join('')}</div><div class="skel">${Array.from({length:52},()=>'<i></i>').join('')}</div><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:14px">${Array.from({length:6},()=>'<div style="aspect-ratio:2/3;background:#14171B;border:1px solid var(--ln)"></div>').join('')}</div></div></div>
+</div>`);
+</script></body></html>

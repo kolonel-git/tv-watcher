@@ -3,6 +3,7 @@ import 'package:path/path.dart' as p;
 
 import '../data/database.dart';
 import 'artwork.dart';
+import 'instrument_widgets.dart';
 import 'theme.dart';
 
 /// One episode row: still, title, progress, watched toggle and menu.
@@ -79,15 +80,21 @@ class EpisodeCardState extends State<EpisodeCard> {
                       : Text(
                           number,
                           maxLines: 1,
-                          style: theme.textTheme.titleLarge?.copyWith(
+                          style: const TextStyle(
+                            fontFamily: Ui.displayFamily,
+                            fontSize: 36,
+                            height: 1,
                             color: Ui.dim,
                           ),
                         ),
                 ),
               ),
               const SizedBox(width: 20),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(6),
+              DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: BoxDecoration(
+                  border: Border.all(color: Ui.outline),
+                ),
                 child: SizedBox(
                   width: 224,
                   height: 126,
@@ -98,7 +105,7 @@ class EpisodeCardState extends State<EpisodeCard> {
                         opacity: e.missing ? 0.3 : (e.watched ? 0.55 : 1),
                         child: ArtworkImage(
                           path: e.stillFile,
-                          cacheWidth: 448,
+                          cacheWidth: 560,
                           placeholderIcon: Icons.movie_outlined,
                         ),
                       ),
@@ -111,15 +118,13 @@ class EpisodeCardState extends State<EpisodeCard> {
                               horizontal: 6,
                               vertical: 2,
                             ),
-                            decoration: BoxDecoration(
-                              color: Colors.black87,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
+                            color: Colors.black87,
                             child: const Text(
-                              'File missing',
+                              'FILE MISSING',
                               key: Key('missing-badge'),
                               style: TextStyle(
                                 fontSize: 11,
+                                letterSpacing: 1.1,
                                 color: Ui.attention,
                               ),
                             ),
@@ -129,22 +134,27 @@ class EpisodeCardState extends State<EpisodeCard> {
                         const Positioned(
                           top: 6,
                           right: 6,
-                          child: Icon(
-                            Icons.check_circle_rounded,
-                            size: 22,
-                            color: Colors.white,
+                          child: ColoredBox(
+                            color: Ui.blue,
+                            child: Padding(
+                              padding: EdgeInsets.all(2),
+                              child: Icon(
+                                Icons.check_rounded,
+                                size: 16,
+                                color: Ui.onAccent,
+                              ),
+                            ),
                           ),
                         ),
                       if (progress > 0)
                         Positioned(
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          child: LinearProgressIndicator(
+                          left: 6,
+                          right: 6,
+                          bottom: 6,
+                          child: CellProgress(
                             value: progress,
-                            minHeight: 4,
-                            backgroundColor: Colors.black54,
-                            color: theme.colorScheme.primary,
+                            height: 4,
+                            track: const Color(0xB3000000),
                           ),
                         ),
                       AnimatedOpacity(
@@ -194,7 +204,7 @@ class EpisodeCardState extends State<EpisodeCard> {
                                 ? Icons.check_circle_rounded
                                 : Icons.check_circle_outline_rounded,
                             size: 20,
-                            color: e.watched ? Ui.text : Ui.dim,
+                            color: e.watched ? Ui.blue : Ui.dim,
                           ),
                           onPressed: widget.onToggleWatched,
                         ),
@@ -214,31 +224,31 @@ class EpisodeCardState extends State<EpisodeCard> {
                             if (e.positionMs > 0)
                               const PopupMenuItem(
                                 value: 'start',
-                                child: Text('Play from start'),
+                                child: Caps('Play from start'),
                               ),
                             if (e.positionMs > 0) const PopupMenuDivider(),
                             const PopupMenuItem(
                               value: 'previous',
-                              child: Text('Mark all previous watched'),
+                              child: Caps('Mark all previous watched'),
                             ),
                             const PopupMenuItem(
                               value: 'select',
-                              child: Text('Select'),
+                              child: Caps('Select'),
                             ),
                             const PopupMenuDivider(),
                             const PopupMenuItem(
                               value: 'clear',
-                              child: Text('Clear metadata'),
+                              child: Caps('Clear metadata'),
                             ),
                             if (widget.onRefetchMeta != null)
                               const PopupMenuItem(
                                 value: 'refetch',
-                                child: Text('Re-fetch metadata'),
+                                child: Caps('Re-fetch metadata'),
                               ),
                             const PopupMenuDivider(),
                             const PopupMenuItem(
                               value: 'unsort',
-                              child: Text('Move to Unsorted'),
+                              child: Caps('Move to Unsorted'),
                             ),
                           ],
                         ),

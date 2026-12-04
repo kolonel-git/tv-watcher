@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'instrument_widgets.dart';
 import 'theme.dart';
 
 /// A titled group of setting rows on one surface.
@@ -20,18 +21,13 @@ class SettingsSection extends StatelessWidget {
             padding: const EdgeInsets.only(left: Ui.s1, bottom: Ui.s2),
             child: Text(
               title.toUpperCase(),
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: Ui.muted,
-                letterSpacing: 1.2,
-                fontWeight: FontWeight.w700,
-              ),
+              style: theme.textTheme.labelLarge?.copyWith(color: Ui.muted),
             ),
           ),
           Material(
             color: Ui.surface,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(Ui.rMd),
-              side: const BorderSide(color: Ui.outline),
+            shape: const RoundedRectangleBorder(
+              side: BorderSide(color: Ui.outline),
             ),
             clipBehavior: Clip.antiAlias,
             child: Column(
@@ -81,7 +77,12 @@ class SettingRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: theme.textTheme.bodyMedium),
+                    Text(
+                      title,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
                     if (help != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 2),
@@ -126,7 +127,7 @@ class SwitchSetting extends StatelessWidget {
     title: title,
     help: help,
     enabled: enabled,
-    control: Switch(value: value, onChanged: onChanged),
+    control: InstrumentSwitch(value: value, onChanged: onChanged),
   );
 }
 
@@ -153,14 +154,18 @@ class ChoiceSetting<T> extends StatelessWidget {
     title: title,
     help: help,
     enabled: enabled,
-    control: SizedBox(
+    control: Container(
       width: 260,
+      height: 40,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(border: Border.all(color: Ui.outline)),
       child: DropdownButton<T>(
         value: value,
         isExpanded: true,
         style: Theme.of(context).textTheme.bodyMedium,
         underline: const SizedBox.shrink(),
-        borderRadius: BorderRadius.circular(Ui.rMd),
+        icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
+        borderRadius: BorderRadius.zero,
         dropdownColor: Ui.surfaceHigh,
         items: [
           for (final (v, label) in options)
@@ -220,8 +225,11 @@ class _SliderSettingState extends State<SliderSetting> {
           children: [
             Expanded(
               child: SliderTheme(
-                data: SliderTheme.of(context)
-                    .copyWith(tickMarkShape: SliderTickMarkShape.noTickMark),
+                data: SliderTheme.of(context).copyWith(
+                  tickMarkShape: SliderTickMarkShape.noTickMark,
+                  thumbColor: Ui.blueBright,
+                  thumbShape: const BarThumbShape(size: Size(6, 16)),
+                ),
                 child: Slider(
                   value: shown.clamp(
                     widget.min.toDouble(),
@@ -243,7 +251,8 @@ class _SliderSettingState extends State<SliderSetting> {
               child: Text(
                 '${shown.round()}${widget.unit}',
                 textAlign: TextAlign.end,
-                style: Theme.of(context).textTheme.bodySmall,
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: Ui.blue),
               ),
             ),
           ],

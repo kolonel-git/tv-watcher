@@ -205,7 +205,7 @@ class MetadataService {
       );
       await _pause();
     }
-    final poster = await _cache(d.posterPath, 'w342', 'poster_$id');
+    final poster = await _cache(d.posterPath, 'w500', 'poster_$id');
     final backdrop = await _cache(d.backdropPath, 'w1280', 'backdrop_$id');
     await (db.update(db.shows)..where((s) => s.id.equals(show.id))).write(
       ShowsCompanion(

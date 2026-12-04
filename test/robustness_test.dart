@@ -1,3 +1,4 @@
+import 'support.dart';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
@@ -192,7 +193,7 @@ void main() {
           ),
         ),
       );
-      await t.tap(find.text('go'));
+      await t.tap(ft('go'));
       await t.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 50)),
       );
@@ -202,15 +203,15 @@ void main() {
 
     testWidgets('missing file: explains and offers a rescan', (t) async {
       await open(t, FileProblem.fileMissing);
-      expect(find.text('File not found'), findsOneWidget);
-      expect(find.text('Rescan'), findsOneWidget);
+      expect(ft('File not found'), findsOneWidget);
+      expect(ft('Rescan'), findsOneWidget);
       expect(find.textContaining('S01E01.mkv'), findsOneWidget);
     });
 
     testWidgets('unreachable folder: no rescan, says to reconnect', (t) async {
       await open(t, FileProblem.folderUnreachable);
-      expect(find.text('Folder not reachable'), findsOneWidget);
-      expect(find.text('Rescan'), findsNothing);
+      expect(ft('Folder not reachable'), findsOneWidget);
+      expect(ft('Rescan'), findsNothing);
       expect(find.textContaining('Reconnect'), findsOneWidget);
     });
   });

@@ -1,3 +1,5 @@
+import 'support.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tv_watcher/player/subtitle_style.dart';
@@ -60,7 +62,7 @@ void main() {
     await t.tap(find.byKey(const Key('sub-bold')));
     await t.pump();
     expect(last!.bold, isFalse);
-    await t.tap(find.text('Reset'));
+    await t.tap(ft('Reset'));
     await t.pump();
     expect(last, SubtitleStyle.defaults);
   });

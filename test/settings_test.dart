@@ -1,8 +1,12 @@
-﻿import 'package:drift/drift.dart' show DatabaseConnection, Value;
+import 'package:drift/drift.dart' show DatabaseConnection, Value;
+
+import 'support.dart';
+
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tv_watcher/data/database.dart';
+import 'package:tv_watcher/ui/instrument_widgets.dart';
 import 'package:tv_watcher/player/control_bar.dart';
 import 'package:tv_watcher/player/player_config.dart';
 import 'package:tv_watcher/settings/settings_controller.dart';
@@ -273,8 +277,8 @@ void main() {
           ),
         ),
       );
-      expect(find.text('30'), findsOneWidget);
-      expect(find.text('15'), findsOneWidget);
+      expect(ft('30'), findsOneWidget);
+      expect(ft('15'), findsOneWidget);
     });
   });
 
@@ -308,10 +312,10 @@ void main() {
       final c = SettingsController.memory(db);
       await t.pumpWidget(scoped(c, SettingsPage(db: db)));
       await settle(t);
-      expect(find.text('Autoplay next episode'), findsOneWidget);
+      expect(ft('Autoplay next episode'), findsOneWidget);
       expect(c.value.autoplay, isTrue);
 
-      await t.tap(find.byType(Switch).first);
+      await t.tap(find.byType(InstrumentSwitch).first);
       await settle(t);
       expect(c.value.autoplay, isFalse);
     });
@@ -329,7 +333,7 @@ void main() {
       final ignore = t.widget<IgnorePointer>(
         find
             .ancestor(
-              of: find.text('Countdown length'),
+              of: ft('Countdown length'),
               matching: find.byType(IgnorePointer),
             )
             .first,
@@ -346,17 +350,17 @@ void main() {
       await t.pumpWidget(scoped(c, SettingsPage(db: db)));
       await settle(t);
 
-      await t.ensureVisible(find.text('Reset all settings'));
-      await t.tap(find.text('Reset all settings'));
+      await t.ensureVisible(ft('Reset all settings'));
+      await t.tap(ft('Reset all settings'));
       await settle(t);
-      expect(find.text('Reset all settings?'), findsOneWidget);
-      await t.tap(find.text('Cancel'));
+      expect(ft('Reset all settings?'), findsOneWidget);
+      await t.tap(ft('Cancel'));
       await settle(t);
       expect(c.value.watchedPercent, 80);
 
-      await t.tap(find.text('Reset all settings'));
+      await t.tap(ft('Reset all settings'));
       await settle(t);
-      await t.tap(find.text('Reset'));
+      await t.tap(ft('Reset'));
       await settle(t);
       expect(c.value, UserSettings.defaults);
     });
@@ -365,7 +369,7 @@ void main() {
       t,
     ) async {
       await t.pumpWidget(MaterialApp(home: SettingsPage(db: db)));
-      expect(find.text('Settings are not available.'), findsOneWidget);
+      expect(ft('Settings are not available.'), findsOneWidget);
     });
 
     Future<int> seedShow() async {
@@ -397,9 +401,9 @@ void main() {
       final c = SettingsController.memory(db);
       await t.pumpWidget(scoped(c, ShowPage(db: db, meta: null, showId: id)));
       await settle(t);
-      expect(find.text('Ep 1.1'), findsOneWidget);
-      expect(find.text('Ep 1.2'), findsNothing);
-      expect(find.text('Ep 0.1'), findsNothing); // special season not offered
+      expect(ft('Ep 1.1'), findsOneWidget);
+      expect(ft('Ep 1.2'), findsNothing);
+      expect(ft('Ep 0.1'), findsNothing); // special season not offered
     });
 
     testWidgets('show page lists missing files greyed when enabled', (t) async {
@@ -411,9 +415,9 @@ void main() {
       );
       await t.pumpWidget(scoped(c, ShowPage(db: db, meta: null, showId: id)));
       await settle(t);
-      expect(find.text('Ep 1.2'), findsOneWidget);
+      expect(ft('Ep 1.2'), findsOneWidget);
       expect(find.byKey(const Key('missing-badge')), findsOneWidget);
-      await t.tap(find.text('Ep 1.2'));
+      await t.tap(ft('Ep 1.2'));
       await settle(t);
       expect(find.textContaining('This file is missing'), findsOneWidget);
     });
@@ -450,7 +454,7 @@ void main() {
       await settle(t);
       await t.tap(find.byTooltip('Sort'));
       await settle(t);
-      await t.tap(find.text('Recently added'));
+      await t.tap(ft('Recently added'));
       await settle(t);
       expect(c.value.homeSort, ShowSort.recentlyAdded);
     });
@@ -466,9 +470,9 @@ void main() {
       await settle(t);
       await t.tap(find.byTooltip('Library'));
       await settle(t);
-      await t.tap(find.text('Settings'));
+      await t.tap(ft('Settings'));
       await settle(t);
-      expect(find.text('Playback'.toUpperCase()), findsOneWidget);
+      expect(ft('Playback'.toUpperCase()), findsOneWidget);
     });
 
     testWidgets('resume dialog: Start over and dismiss', (t) async {
@@ -485,14 +489,14 @@ void main() {
       );
       final over = askResume(ctx, const Duration(minutes: 12, seconds: 5));
       await t.pumpAndSettle();
-      expect(find.text('You stopped at 12:05.'), findsOneWidget);
-      await t.tap(find.text('Start over'));
+      expect(ft('You stopped at 12:05.'), findsOneWidget);
+      await t.tap(ft('Start over'));
       await t.pumpAndSettle();
       expect(await over, isFalse);
 
       final res = askResume(ctx, const Duration(minutes: 1));
       await t.pumpAndSettle();
-      await t.tap(find.text('Resume'));
+      await t.tap(ft('Resume'));
       await t.pumpAndSettle();
       expect(await res, isTrue);
     });

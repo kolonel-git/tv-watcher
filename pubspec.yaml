@@ -70,18 +70,20 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
-  # Poppins (SIL Open Font License, see assets/fonts/OFL.txt). Bundled so the
-  # app never fetches fonts over the network.
+  # IBM Plex Mono and Anton (SIL Open Font License; see
+  # assets/fonts/OFL-IBMPlexMono.txt and OFL-Anton.txt). Bundled so the app
+  # never fetches fonts over the network.
   fonts:
-    - family: Poppins
+    - family: IBM Plex Mono
       fonts:
-        - asset: assets/fonts/Poppins-Regular.ttf
-        - asset: assets/fonts/Poppins-Medium.ttf
+        - asset: assets/fonts/IBMPlexMono-Regular.ttf
+        - asset: assets/fonts/IBMPlexMono-Medium.ttf
           weight: 500
-        - asset: assets/fonts/Poppins-SemiBold.ttf
+        - asset: assets/fonts/IBMPlexMono-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/Poppins-Bold.ttf
-          weight: 700
+    - family: Anton
+      fonts:
+        - asset: assets/fonts/Anton-Regular.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

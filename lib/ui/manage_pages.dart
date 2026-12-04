@@ -116,12 +116,12 @@ class _UnsortedTabState extends State<_UnsortedTab> {
                         ),
                         TextButton(
                           onPressed: () => setState(_selected.clear),
-                          child: const Text('Clear'),
+                          child: const Caps('Clear'),
                         ),
                         const SizedBox(width: 8),
                         FilledButton(
                           onPressed: () => _assign(selectedGroups),
-                          child: const Text('Assign selected'),
+                          child: const Caps('Assign selected'),
                         ),
                       ],
                     ),
@@ -151,7 +151,7 @@ class _UnsortedTabState extends State<_UnsortedTab> {
                           onTap: () => _play(it.path),
                           trailing: TextButton(
                             onPressed: () => _assignOne(it),
-                            child: const Text('Assign'),
+                            child: const Caps('Assign'),
                           ),
                         ),
                     ],
@@ -185,7 +185,7 @@ class _UnsortedTabState extends State<_UnsortedTab> {
       subtitle: Text('${g.entries.length} files · $range'),
       trailing: FilledButton(
         onPressed: () => _assign([g]),
-        child: const Text('Assign group'),
+        child: const Caps('Assign group'),
       ),
       children: [
         for (final e in g.entries)
@@ -351,7 +351,7 @@ class _AssignGroupDialogState extends State<_AssignGroupDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: const Caps('Cancel'),
         ),
         FilledButton(
           onPressed: ok
@@ -360,7 +360,7 @@ class _AssignGroupDialogState extends State<_AssignGroupDialog> {
                   _GroupAssignment(_show.text.trim(), season),
                 )
               : null,
-          child: const Text('Assign all'),
+          child: const Caps('Assign all'),
         ),
       ],
     );
@@ -462,7 +462,7 @@ class _AssignDialogState extends State<_AssignDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: const Caps('Cancel'),
         ),
         FilledButton(
           onPressed: ok
@@ -471,7 +471,7 @@ class _AssignDialogState extends State<_AssignDialog> {
                   _Assignment(_show.text.trim(), season, episode),
                 )
               : null,
-          child: const Text('Save'),
+          child: const Caps('Save'),
         ),
       ],
     );
@@ -508,7 +508,7 @@ class _FoldersTab extends StatelessWidget {
                 child: OutlinedButton.icon(
                   onPressed: onAdd,
                   icon: const Icon(Icons.add),
-                  label: const Text('Add folder'),
+                  label: const Caps('Add folder'),
                 ),
               ),
             ),
