@@ -36,6 +36,7 @@ class ArtworkImage extends StatelessWidget {
         f,
         fit: fit,
         cacheWidth: cacheWidth,
+        filterQuality: FilterQuality.medium,
         errorBuilder: (_, _, _) => _placeholder(context),
       );
     }

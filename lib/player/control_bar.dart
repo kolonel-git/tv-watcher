@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:media_kit/media_kit.dart';
 
+import '../ui/instrument_widgets.dart';
 import '../ui/theme.dart';
 import 'cone_volume.dart';
 import 'player_config.dart';
@@ -47,6 +48,15 @@ class ControlBar extends StatelessWidget {
 
   static const _iconSize = 24.0;
 
+  /// Play/pause is the one emphasised control: a pink-outlined square.
+  static final _playStyle = IconButton.styleFrom(
+    padding: const EdgeInsets.all(6),
+    minimumSize: const Size(44, 44),
+    foregroundColor: Ui.accent,
+    side: const BorderSide(color: Ui.accent),
+    visualDensity: VisualDensity.compact,
+  );
+
   static final _btnStyle = IconButton.styleFrom(
     padding: const EdgeInsets.all(4),
     minimumSize: const Size(36, 36),
@@ -71,13 +81,13 @@ class ControlBar extends StatelessWidget {
         children: [
           SliderTheme(
             data: SliderTheme.of(context).copyWith(
-              trackHeight: 3,
-              activeTrackColor: Ui.accent,
+              trackHeight: 10,
+              activeTrackColor: Ui.blue,
               inactiveTrackColor: const Color(0x33FFFFFF),
               thumbColor: Ui.accent,
-              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 5),
-              overlayShape: const RoundSliderOverlayShape(overlayRadius: 11),
-              trackShape: const RoundedRectSliderTrackShape(),
+              thumbShape: const BarThumbShape(size: Size(10, 18)),
+              overlayShape: SliderComponentShape.noOverlay,
+              trackShape: const CellSliderTrackShape(),
             ),
             child: StreamBuilder<Duration>(
               stream: player.stream.position,
@@ -91,7 +101,7 @@ class ControlBar extends StatelessWidget {
                     height: 24,
                     child: Row(
                       children: [
-                        Text(_fmt(position), style: timeStyle),
+                        Text('[${_fmt(position)}]', style: timeStyle),
                         Expanded(
                           child: Slider(
                             value: position.inMilliseconds.toDouble().clamp(
@@ -103,7 +113,7 @@ class ControlBar extends StatelessWidget {
                                 player.seek(Duration(milliseconds: v.round())),
                           ),
                         ),
-                        Text(_fmt(duration), style: timeStyle),
+                        Text('[${_fmt(duration)}]', style: timeStyle),
                       ],
                     ),
                   );
@@ -126,9 +136,9 @@ class ControlBar extends StatelessWidget {
               StreamBuilder<bool>(
                 stream: player.stream.playing,
                 builder: (context, snap) => IconButton(
-                  style: _btnStyle,
+                  style: _playStyle,
                   tooltip: 'Play / pause (Space)',
-                  iconSize: 32,
+                  iconSize: 30,
                   icon: Icon(
                     (snap.data ?? false)
                         ? Icons.pause_rounded

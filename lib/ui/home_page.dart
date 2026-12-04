@@ -1,6 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
+import 'instrument_widgets.dart';
 import 'theme.dart';
 import '../data/database.dart';
 import '../settings/settings_controller.dart';
@@ -136,8 +137,20 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(
         toolbarHeight: 64,
         titleSpacing: Ui.s5,
-        title: Text(
-          'TV Watcher',
+        title: Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(
+                text: '[',
+                style: TextStyle(color: Ui.accent),
+              ),
+              TextSpan(text: 'TV WATCHER'),
+              TextSpan(
+                text: ']',
+                style: TextStyle(color: Ui.accent),
+              ),
+            ],
+          ),
           style: Theme.of(context).textTheme.titleLarge,
         ),
         actions: [
@@ -192,7 +205,7 @@ class _HomePageState extends State<HomePage> {
                 CheckedPopupMenuItem(
                   value: o,
                   checked: o == sort,
-                  child: Text(o.label),
+                  child: Caps(o.label),
                 ),
             ],
           ),
@@ -207,7 +220,7 @@ class _HomePageState extends State<HomePage> {
                   onPressed: () =>
                       _push(UnsortedPage(db: db, onAssigned: _syncMetadata)),
                   icon: const Icon(Icons.help_outline_rounded, size: 18),
-                  label: Text('$n unsorted'),
+                  label: Caps('$n unsorted'),
                 ),
               );
             },
@@ -274,9 +287,23 @@ class _HomePageState extends State<HomePage> {
           if (_note != null)
             Container(
               width: double.infinity,
-              color: Ui.surface,
+              decoration: const BoxDecoration(
+                color: Ui.surface,
+                border: Border(bottom: BorderSide(color: Ui.outline)),
+              ),
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 6),
-              child: Text(_note!, style: Theme.of(context).textTheme.bodySmall),
+              child: Row(
+                children: [
+                  const HazardStrip(width: 34, height: 8),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      _note!,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+                ],
+              ),
             ),
           Expanded(
             child: StreamBuilder<List<ShowWithCount>>(
@@ -350,9 +377,9 @@ class _ShowGrid extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
               children: [
-                Text(
+                Caps(
                   showContinue ? 'All shows' : 'Results',
-                  style: Theme.of(context).textTheme.titleMedium,
+                  style: Ui.sectionTitle,
                 ),
                 const SizedBox(width: Ui.s2),
                 Text(
@@ -386,6 +413,7 @@ class _ShowGrid extends StatelessWidget {
                 posterFile: s.show.posterFile,
                 subtitle: '${s.episodeCount} episodes',
                 badge: needs ? 'Needs match' : null,
+                watchedFraction: s.watchedFraction,
                 onTap: () => onOpen(s),
               );
             },
@@ -419,7 +447,7 @@ class _Empty extends StatelessWidget {
         FilledButton.icon(
           onPressed: onAdd,
           icon: const Icon(Icons.create_new_folder_outlined),
-          label: const Text('Add a folder'),
+          label: const Caps('Add a folder'),
         ),
       ],
     ),
@@ -479,7 +507,7 @@ class _MenuRow extends StatelessWidget {
     children: [
       Icon(icon, size: 20, color: Ui.muted),
       const SizedBox(width: Ui.s3),
-      Text(label),
+      Caps(label),
     ],
   );
 }
@@ -501,7 +529,7 @@ class _NoMatches extends StatelessWidget {
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: Ui.s3),
-        TextButton(onPressed: onClear, child: const Text('Clear search')),
+        TextButton(onPressed: onClear, child: const Caps('Clear search')),
       ],
     ),
   );

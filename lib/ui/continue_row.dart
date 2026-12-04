@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'theme.dart';
 import '../data/database.dart';
 import 'artwork.dart';
+import 'instrument_widgets.dart';
 import 'play.dart';
 
 /// Home row of shows in progress. Each card resumes the right episode.
@@ -30,10 +31,7 @@ class _ContinueRowState extends State<ContinueRow> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 20, 24, 10),
-              child: Text(
-                'Continue watching',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
+              child: Text(Ui.caps('Continue watching'), style: Ui.sectionTitle),
             ),
             SizedBox(
               height: 214,
@@ -48,6 +46,11 @@ class _ContinueRowState extends State<ContinueRow> {
                       openEpisode(context, db, items[i].show, items[i].episode),
                 ),
               ),
+            ),
+            // Hairline between this section and the one below.
+            const Padding(
+              padding: EdgeInsets.fromLTRB(24, 20, 24, 0),
+              child: Divider(),
             ),
           ],
         );
@@ -89,20 +92,21 @@ class _ContinueCardState extends State<ContinueCard> {
     return MouseRegion(
       onEnter: (_) => _set(true),
       onExit: (_) => _set(false),
-      child: AnimatedScale(
-        scale: _active ? 1.04 : 1,
-        duration: const Duration(milliseconds: 140),
-        child: InkWell(
-          onTap: widget.onTap,
-          onFocusChange: _set,
-          borderRadius: BorderRadius.circular(8),
-          child: SizedBox(
-            width: 256,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
+      child: InkWell(
+        onTap: widget.onTap,
+        onFocusChange: _set,
+        child: SizedBox(
+          width: 256,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              CornerBrackets(
+                active: _active,
+                child: DecoratedBox(
+                  position: DecorationPosition.foreground,
+                  decoration: BoxDecoration(
+                    border: Border.all(color: _active ? Ui.accent : Ui.outline),
+                  ),
                   child: SizedBox(
                     height: 144,
                     child: Stack(
@@ -110,60 +114,70 @@ class _ContinueCardState extends State<ContinueCard> {
                       children: [
                         ArtworkImage(
                           path: image,
-                          cacheWidth: 512,
+                          cacheWidth: 640,
                           placeholderLabel:
                               item.show.tmdbName ?? item.show.name,
                         ),
-                        AnimatedOpacity(
-                          opacity: _active ? 1 : 0,
-                          duration: const Duration(milliseconds: 120),
-                          child: Container(
-                            color: Colors.black45,
-                            child: const Icon(
-                              Icons.play_circle_outline,
-                              size: 52,
-                            ),
+                        Container(
+                          color: _active ? Colors.black45 : Colors.black26,
+                          child: const Icon(
+                            Icons.play_circle_outline,
+                            size: 44,
                           ),
                         ),
+                        if (resuming)
+                          Positioned(
+                            top: 6,
+                            right: 6,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                              ),
+                              color: const Color(0xB3000000),
+                              child: Text(
+                                '[${formatDurationMs(item.resumeMs)}]',
+                                style: theme.textTheme.labelSmall,
+                              ),
+                            ),
+                          ),
                         if (progress > 0)
                           Positioned(
-                            left: 0,
-                            right: 0,
-                            bottom: 0,
-                            child: LinearProgressIndicator(
+                            left: 6,
+                            right: 6,
+                            bottom: 6,
+                            child: CellProgress(
                               value: progress,
-                              minHeight: 4,
-                              backgroundColor: Colors.black54,
-                              color: theme.colorScheme.primary,
+                              height: 4,
+                              track: const Color(0xB3000000),
                             ),
                           ),
                       ],
                     ),
                   ),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  item.show.tmdbName ?? item.show.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                item.show.tmdbName ?? item.show.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w500,
                 ),
-                Text(
-                  'S${e.season}E${e.episode}${name != null ? ' · $name' : ''}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(color: Ui.muted),
-                ),
-                Text(
-                  resuming
-                      ? 'Resume at ${formatDurationMs(item.resumeMs)}'
-                      : 'Up next',
-                  style: theme.textTheme.bodySmall?.copyWith(color: Ui.dim),
-                ),
-              ],
-            ),
+              ),
+              Text(
+                'S${e.season}E${e.episode}${name != null ? ' · $name' : ''}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(color: Ui.muted),
+              ),
+              Text(
+                resuming
+                    ? 'Resume at ${formatDurationMs(item.resumeMs)}'
+                    : 'Up next',
+                style: theme.textTheme.bodySmall?.copyWith(color: Ui.dim),
+              ),
+            ],
           ),
         ),
       ),

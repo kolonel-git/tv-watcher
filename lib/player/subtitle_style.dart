@@ -2,6 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
+import '../ui/instrument_widgets.dart';
+import '../ui/theme.dart';
+
 /// How subtitles look. Saved as one JSON string in the settings table.
 class SubtitleStyle {
   const SubtitleStyle({
@@ -166,7 +169,7 @@ class _SubtitleSettingsPanelState extends State<SubtitleSettingsPanel> {
                   const Spacer(),
                 TextButton(
                   onPressed: () => _set(SubtitleStyle.defaults),
-                  child: const Text('Reset'),
+                  child: const Caps('Reset'),
                 ),
               ],
             ),
@@ -206,7 +209,6 @@ class _SubtitleSettingsPanelState extends State<SubtitleSettingsPanel> {
                       height: 28,
                       decoration: BoxDecoration(
                         color: Color(c),
-                        shape: BoxShape.circle,
                         border: Border.all(
                           color: _s.colorValue == c
                               ? theme.colorScheme.primary
@@ -218,19 +220,15 @@ class _SubtitleSettingsPanelState extends State<SubtitleSettingsPanel> {
                   ),
               ],
             ),
-            SwitchListTile(
+            InstrumentSwitchTile(
               key: const Key('sub-bold'),
-              contentPadding: EdgeInsets.zero,
-              dense: true,
-              title: const Text('Bold'),
+              title: 'Bold',
               value: _s.bold,
               onChanged: (v) => _set(_s.copyWith(bold: v)),
             ),
-            SwitchListTile(
+            InstrumentSwitchTile(
               key: const Key('sub-outline'),
-              contentPadding: EdgeInsets.zero,
-              dense: true,
-              title: const Text('Outline / shadow'),
+              title: 'Outline / shadow',
               value: _s.outline,
               onChanged: (v) => _set(_s.copyWith(outline: v)),
             ),

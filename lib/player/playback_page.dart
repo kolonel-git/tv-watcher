@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../ui/instrument_widgets.dart';
 import '../ui/theme.dart';
 import 'playback_options.dart';
 
@@ -26,11 +27,7 @@ class PlaybackPanelPage extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(Ui.s4, Ui.s3, Ui.s4, Ui.s2),
       child: Text(
         text.toUpperCase(),
-        style: theme.textTheme.labelSmall?.copyWith(
-          color: Ui.muted,
-          letterSpacing: 1.1,
-          fontWeight: FontWeight.w700,
-        ),
+        style: theme.textTheme.labelSmall?.copyWith(color: Ui.muted),
       ),
     );
 
@@ -47,7 +44,11 @@ class PlaybackPanelPage extends StatelessWidget {
         children: [
           for (final v in values)
             ChoiceChip(
-              label: Text(text(v)),
+              label: Caps(
+                text(v),
+                style: v == selected ? const TextStyle(color: Ui.blue) : null,
+              ),
+              side: BorderSide(color: v == selected ? Ui.blue : Ui.outline),
               selected: v == selected,
               onSelected: (_) => onPick(v),
             ),
@@ -85,15 +86,37 @@ class PlaybackPanelPage extends StatelessWidget {
           onChanged: (v) => onOptions(options.copyWith(audioDelayMs: v)),
         ),
         const Divider(height: Ui.s5),
-        SwitchListTile(
-          dense: true,
-          contentPadding: const EdgeInsets.symmetric(horizontal: Ui.s4),
-          title: const Text('Hardware decoding'),
-          subtitle: const Text(
-            'Turn off if video stutters or shows artefacts.',
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Ui.s4,
+            vertical: Ui.s2,
           ),
-          value: hardwareDecoding,
-          onChanged: onHardwareDecoding,
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Hardware decoding',
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                    Text(
+                      'Turn off if video stutters or shows artefacts.',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: Ui.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: Ui.s3),
+              InstrumentSwitch(
+                value: hardwareDecoding,
+                onChanged: onHardwareDecoding,
+              ),
+            ],
+          ),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(Ui.s4, 0, Ui.s4, Ui.s2),
@@ -101,7 +124,7 @@ class PlaybackPanelPage extends StatelessWidget {
             onPressed: options.isDefault
                 ? null
                 : () => onOptions(PlaybackOptions.defaults),
-            child: const Text('Reset speed, aspect and delays'),
+            child: const Caps('Reset speed, aspect and delays'),
           ),
         ),
       ],
@@ -138,7 +161,10 @@ class _DelayRow extends StatelessWidget {
             child: TextButton(
               key: Key('$keyPrefix-delay-value'),
               onPressed: ms == 0 ? null : () => onChanged(0),
-              child: Text(PlaybackOptions.delayLabel(ms)),
+              child: Text(
+                PlaybackOptions.delayLabel(ms),
+                style: const TextStyle(color: Ui.blue),
+              ),
             ),
           ),
           IconButton(

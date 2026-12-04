@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/database.dart';
 import '../ui/artwork.dart';
+import '../ui/instrument_widgets.dart';
 import '../ui/theme.dart';
 
 /// Autoplay card: what plays next, a countdown, Play now and Cancel.
@@ -32,7 +33,6 @@ class NextEpisodeCard extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Ui.surfaceHigh,
-        borderRadius: BorderRadius.circular(10),
         border: Border.all(color: Ui.outline),
       ),
       child: Column(
@@ -43,16 +43,17 @@ class NextEpisodeCard extends StatelessWidget {
             'NEXT EPISODE',
             style: theme.textTheme.labelSmall?.copyWith(
               color: theme.colorScheme.primary,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.2,
             ),
           ),
           const SizedBox(height: 8),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(6),
+              DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: BoxDecoration(
+                  border: Border.all(color: Ui.outline),
+                ),
                 child: SizedBox(
                   width: 104,
                   height: 58,
@@ -79,7 +80,7 @@ class NextEpisodeCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ],
@@ -88,14 +89,9 @@ class NextEpisodeCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(2),
-            child: LinearProgressIndicator(
-              value: totalSeconds == 0 ? 0 : secondsLeft / totalSeconds,
-              minHeight: 3,
-              backgroundColor: Colors.white12,
-              color: theme.colorScheme.primary,
-            ),
+          CellProgress(
+            value: totalSeconds == 0 ? 0 : secondsLeft / totalSeconds,
+            height: 4,
           ),
           const SizedBox(height: 6),
           Text(
@@ -109,11 +105,11 @@ class NextEpisodeCard extends StatelessWidget {
                 child: FilledButton.icon(
                   onPressed: onPlayNow,
                   icon: const Icon(Icons.play_arrow_rounded, size: 20),
-                  label: const Text('Play now'),
+                  label: const Caps('Play now'),
                 ),
               ),
               const SizedBox(width: 8),
-              OutlinedButton(onPressed: onCancel, child: const Text('Cancel')),
+              OutlinedButton(onPressed: onCancel, child: const Caps('Cancel')),
             ],
           ),
         ],

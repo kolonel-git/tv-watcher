@@ -1,8 +1,11 @@
+import 'support.dart';
+
 import 'package:drift/drift.dart' show DatabaseConnection, Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tv_watcher/data/database.dart';
+import 'package:tv_watcher/ui/instrument_widgets.dart';
 import 'package:tv_watcher/ui/continue_row.dart';
 import 'package:tv_watcher/ui/home_page.dart';
 import 'package:tv_watcher/ui/manage_pages.dart';
@@ -72,7 +75,7 @@ void main() {
   testWidgets('home shows empty state with no shows', (t) async {
     await t.pumpWidget(app(HomePage(db: db)));
     await settle(t);
-    expect(find.text('Your library is empty'), findsOneWidget);
+    expect(ft('Your library is empty'), findsOneWidget);
   });
 
   testWidgets('home shows a poster card per show and opens the show page', (
@@ -89,13 +92,13 @@ void main() {
     await settle(t);
 
     expect(find.byType(PosterCard), findsNWidgets(2));
-    expect(find.text('Alpha'), findsWidgets); // title (+ placeholder label)
-    expect(find.text('Needs match'), findsOneWidget);
+    expect(ft('Alpha'), findsWidgets); // title (+ placeholder label)
+    expect(ft('Needs match'), findsOneWidget);
 
-    await t.tap(find.text('Alpha').first);
+    await t.tap(ft('Alpha').first);
     await settle(t);
-    expect(find.text('Pilot'), findsOneWidget);
-    expect(find.text('Second'), findsOneWidget);
+    expect(ft('Pilot'), findsOneWidget);
+    expect(ft('Second'), findsOneWidget);
   });
 
   testWidgets('show page: season selector switches episode list', (t) async {
@@ -107,17 +110,17 @@ void main() {
     await t.pumpWidget(app(ShowPage(db: db, meta: null, showId: id)));
     await settle(t);
 
-    expect(find.text('S1 Ep1'), findsOneWidget);
-    expect(find.text('S2 Ep1'), findsNothing);
-    expect(find.text('Play S1E1'), findsOneWidget);
+    expect(ft('S1 Ep1'), findsOneWidget);
+    expect(ft('S2 Ep1'), findsNothing);
+    expect(ft('Play S1E1'), findsOneWidget);
 
-    await t.tap(find.text('Season 2'));
+    await t.tap(ft('Season 2'));
     await settle(t);
 
-    expect(find.text('S2 Ep1'), findsOneWidget);
-    expect(find.text('S2 Ep2'), findsOneWidget);
-    expect(find.text('S1 Ep1'), findsNothing);
-    expect(find.text('Play S2E1'), findsOneWidget);
+    expect(ft('S2 Ep1'), findsOneWidget);
+    expect(ft('S2 Ep2'), findsOneWidget);
+    expect(ft('S1 Ep1'), findsNothing);
+    expect(ft('Play S2E1'), findsOneWidget);
   });
 
   testWidgets('show page defaults to first real season, not specials', (
@@ -129,8 +132,8 @@ void main() {
     });
     await t.pumpWidget(app(ShowPage(db: db, meta: null, showId: id)));
     await settle(t);
-    expect(find.text('Real'), findsOneWidget);
-    expect(find.text('Special'), findsNothing);
+    expect(ft('Real'), findsOneWidget);
+    expect(ft('Special'), findsNothing);
   });
 
   testWidgets('unsorted: groups similar files and assigns a group at once', (
@@ -161,16 +164,16 @@ void main() {
     await t.pumpWidget(app(UnsortedPage(db: db)));
     await settle(t);
 
-    expect(find.text('My Anime - Arc A'), findsOneWidget);
+    expect(ft('My Anime - Arc A'), findsOneWidget);
     expect(find.textContaining('3 files'), findsOneWidget);
-    expect(find.text('Single files'), findsOneWidget);
+    expect(ft('Single files'), findsOneWidget);
 
-    await t.tap(find.text('Assign group'));
+    await t.tap(ft('Assign group'));
     await settle(t);
     await t.enterText(find.byType(TextField).first, 'My Anime');
     await t.enterText(find.byType(TextField).last, '2');
     await settle(t);
-    await t.tap(find.text('Assign all'));
+    await t.tap(ft('Assign all'));
     await settle(t);
 
     final rows = (await t.runAsync(
@@ -194,9 +197,9 @@ void main() {
     await t.pumpWidget(app(HomePage(db: db)));
     await settle(t);
 
-    expect(find.text('Continue watching'), findsOneWidget);
+    expect(ft('Continue watching'), findsOneWidget);
     expect(find.byType(ContinueCard), findsOneWidget);
-    expect(find.text('Resume at 12:34'), findsOneWidget);
+    expect(ft('Resume at 12:34'), findsOneWidget);
     expect(find.textContaining('S1E2'), findsOneWidget);
   });
 
@@ -207,7 +210,7 @@ void main() {
     });
     await t.pumpWidget(app(HomePage(db: db)));
     await settle(t);
-    expect(find.text('Continue watching'), findsNothing);
+    expect(ft('Continue watching'), findsNothing);
   });
 
   testWidgets('show page: resume button, progress bar, watched check', (
@@ -224,9 +227,10 @@ void main() {
     await t.pumpWidget(app(ShowPage(db: db, meta: null, showId: id)));
     await settle(t);
 
-    expect(find.text('Resume S1E2'), findsOneWidget);
-    expect(find.byIcon(Icons.check_circle_rounded), findsNWidgets(2));
-    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(ft('Resume S1E2'), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle_rounded), findsNWidgets(1));
+    expect(find.byIcon(Icons.check_rounded), findsNWidgets(1));
+    expect(find.byType(CellProgress), findsOneWidget);
   });
 
   testWidgets('show page: mark season watched via menu', (t) async {
@@ -239,12 +243,13 @@ void main() {
 
     await t.tap(find.byTooltip('Season actions'));
     await settle(t);
-    await t.tap(find.text('Mark season watched'));
+    await t.tap(ft('Mark season watched'));
     await settle(t);
 
     final rows = (await t.runAsync(() => db.watchEpisodesOfShow(id).first))!;
     expect(rows.every((e) => e.watched), isTrue);
-    expect(find.byIcon(Icons.check_circle_rounded), findsNWidgets(4));
+    expect(find.byIcon(Icons.check_circle_rounded), findsNWidgets(2));
+    expect(find.byIcon(Icons.check_rounded), findsNWidgets(2));
   });
 
   testWidgets('show page: toggle one episode watched inline', (t) async {
@@ -274,22 +279,22 @@ void main() {
 
     await t.tap(find.byTooltip('Episode actions').first);
     await settle(t);
-    await t.tap(find.text('Select').last);
+    await t.tap(ft('Select').last);
     await settle(t);
-    expect(find.text('1 selected'), findsOneWidget);
+    expect(ft('1 selected'), findsOneWidget);
 
-    await t.tap(find.text('Select all'));
+    await t.tap(ft('Select all'));
     await settle(t);
-    expect(find.text('3 selected'), findsOneWidget);
+    expect(ft('3 selected'), findsOneWidget);
 
-    await t.tap(find.text('Watched'));
+    await t.tap(ft('Watched'));
     await settle(t);
     var rows = (await t.runAsync(() => db.watchEpisodesOfShow(id).first))!;
     expect(rows.every((e) => e.watched), isTrue);
-    expect(find.text('Marked 3 episodes watched'), findsOneWidget);
-    expect(find.text('1 selected'), findsNothing); // select mode closed
+    expect(ft('Marked 3 episodes watched'), findsOneWidget);
+    expect(ft('1 selected'), findsNothing); // select mode closed
 
-    await t.tap(find.text('Undo'));
+    await t.tap(ft('Undo'));
     await settle(t);
     rows = (await t.runAsync(() => db.watchEpisodesOfShow(id).first))!;
     expect(rows.any((e) => e.watched), isFalse);
@@ -305,7 +310,7 @@ void main() {
 
     await t.tap(find.byTooltip('Episode actions').first);
     await settle(t);
-    await t.tap(find.text('Move to Unsorted'));
+    await t.tap(ft('Move to Unsorted'));
     await settle(t);
 
     final unsorted = (await t.runAsync(() => db.watchUnsorted().first))!;
@@ -326,19 +331,19 @@ void main() {
     await t.pumpWidget(app(ShowPage(db: db, meta: null, showId: id)));
     await settle(t);
 
-    await t.tap(find.text('Select'));
+    await t.tap(ft('Select'));
     await settle(t);
-    expect(find.text('0 selected'), findsOneWidget);
+    expect(ft('0 selected'), findsOneWidget);
     // The bar must not swallow the list (it once grew to full height):
     // the episodes stay visible, above the bar.
-    expect(find.text('One'), findsOneWidget);
+    expect(ft('One'), findsOneWidget);
     expect(
-      t.getTopLeft(find.text('One')).dy,
-      lessThan(t.getTopLeft(find.text('0 selected')).dy),
+      t.getTopLeft(ft('One')).dy,
+      lessThan(t.getTopLeft(ft('0 selected')).dy),
     );
-    await t.tap(find.text('Done'));
+    await t.tap(ft('Done'));
     await settle(t);
-    expect(find.text('0 selected'), findsNothing);
+    expect(ft('0 selected'), findsNothing);
   });
 
   group('home filter and sort', () {
@@ -411,13 +416,13 @@ void main() {
     });
     await t.pumpWidget(app(HomePage(db: db, meta: null)));
     await settle(t);
-    expect(find.text('Alpha Show'), findsWidgets);
-    expect(find.text('Bravo Show'), findsWidgets);
+    expect(ft('Alpha Show'), findsWidgets);
+    expect(ft('Bravo Show'), findsWidgets);
 
     await t.enterText(find.byType(TextField), 'bravo');
     await settle(t);
-    expect(find.text('Alpha Show'), findsNothing);
-    expect(find.text('Bravo Show'), findsWidgets);
+    expect(ft('Alpha Show'), findsNothing);
+    expect(ft('Bravo Show'), findsWidgets);
 
     await t.enterText(find.byType(TextField), 'qqq');
     await settle(t);

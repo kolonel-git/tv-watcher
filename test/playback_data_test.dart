@@ -1,3 +1,5 @@
+import 'support.dart';
+
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -7,6 +9,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tv_watcher/app_info.dart';
+import 'package:tv_watcher/ui/instrument_widgets.dart';
 import 'package:tv_watcher/data/backup_service.dart';
 import 'package:tv_watcher/data/data_actions.dart';
 import 'package:tv_watcher/data/database.dart';
@@ -132,8 +135,8 @@ void main() {
           ),
         ),
       );
-      expect(find.text('1.5x'), findsOneWidget);
-      await t.tap(find.text('Playback'));
+      expect(ft('1.5x'), findsOneWidget);
+      await t.tap(ft('Playback'));
       expect(went, PanelPage.playback);
     });
 
@@ -158,11 +161,11 @@ void main() {
           ),
         ),
       );
-      await t.tap(find.text('1.5x'));
+      await t.tap(ft('1.5x'));
       await t.pump();
       expect(opts.speed, 1.5);
 
-      await t.tap(find.text('Zoom to fill (crops)'));
+      await t.tap(ft('Zoom to fill (crops)'));
       await t.pump();
       expect(opts.aspect, AspectMode.zoom);
 
@@ -171,7 +174,7 @@ void main() {
       await t.tap(find.byKey(const Key('sub-delay-plus')));
       await t.pump();
       expect(opts.subtitleDelayMs, 200);
-      expect(find.text('+0.2 s'), findsOneWidget);
+      expect(ft('+0.2 s'), findsOneWidget);
       await t.tap(find.byKey(const Key('sub-delay-value'))); // tap = zero
       await t.pump();
       expect(opts.subtitleDelayMs, 0);
@@ -180,10 +183,10 @@ void main() {
       await t.pump();
       expect(opts.audioDelayMs, -100);
 
-      await t.tap(find.byType(Switch));
+      await t.tap(find.byType(InstrumentSwitch));
       expect(hw, isFalse);
 
-      await t.tap(find.text('Reset speed, aspect and delays'));
+      await t.tap(ft('Reset speed, aspect and delays'));
       await t.pump();
       expect(opts, PlaybackOptions.defaults);
     });
@@ -206,8 +209,8 @@ void main() {
           ),
         ),
       );
-      expect(find.text('Speed down / up'), findsOneWidget);
-      expect(find.text('Subtitle delay earlier / later'), findsOneWidget);
+      expect(ft('Speed down / up'), findsOneWidget);
+      expect(ft('Subtitle delay earlier / later'), findsOneWidget);
     });
   });
 
@@ -469,25 +472,22 @@ void main() {
 
     testWidgets('About shows name and version', (t) async {
       await open(t);
-      expect(
-        find.text('$appName $appVersion (build $appBuild)'),
-        findsOneWidget,
-      );
+      expect(ft('$appName $appVersion (build $appBuild)'), findsOneWidget);
       expect(find.textContaining('no telemetry'), findsOneWidget);
     });
 
     testWidgets('hardware decoding switch is a saved setting', (t) async {
       await open(t);
-      expect(find.text('Hardware decoding'), findsOneWidget);
-      await t.ensureVisible(find.text('Hardware decoding'));
+      expect(ft('Hardware decoding'), findsOneWidget);
+      await t.ensureVisible(ft('Hardware decoding'));
       await t.tap(
         find
             .descendant(
               of: find.ancestor(
-                of: find.text('Hardware decoding'),
+                of: ft('Hardware decoding'),
                 matching: find.byType(Row),
               ),
-              matching: find.byType(Switch),
+              matching: find.byType(InstrumentSwitch),
             )
             .first,
       );
@@ -503,23 +503,23 @@ void main() {
           );
       await db.saveProgress(id, positionMs: 70000, durationMs: 900000);
       await open(t);
-      await t.ensureVisible(find.text('Export...'));
-      await t.tap(find.text('Export...'));
+      await t.ensureVisible(ft('Export...'));
+      await t.tap(ft('Export...'));
       await settle(t);
       expect(actions.savedName, startsWith('tv-watcher-backup-'));
       expect(actions.savedName, endsWith('.json'));
       final json = jsonDecode(utf8.decode(actions.saved!));
       expect((json['episodes'] as List).single['path'], 'x.mkv');
-      expect(find.text('Backup saved.'), findsOneWidget);
+      expect(ft('Backup saved.'), findsOneWidget);
     });
 
     testWidgets('cancelling the export says nothing', (t) async {
       actions.cancel = true;
       await open(t);
-      await t.ensureVisible(find.text('Export...'));
-      await t.tap(find.text('Export...'));
+      await t.ensureVisible(ft('Export...'));
+      await t.tap(ft('Export...'));
       await settle(t);
-      expect(find.text('Backup saved.'), findsNothing);
+      expect(ft('Backup saved.'), findsNothing);
     });
 
     testWidgets('import: confirm, restore, settings reload', (t) async {
@@ -543,12 +543,12 @@ void main() {
         ],
       });
       await open(t);
-      await t.ensureVisible(find.text('Import...'));
-      await t.tap(find.text('Import...'));
+      await t.ensureVisible(ft('Import...'));
+      await t.tap(ft('Import...'));
       await settle(t);
-      expect(find.text('Restore this backup?'), findsOneWidget);
+      expect(ft('Restore this backup?'), findsOneWidget);
       expect(find.textContaining('1 episodes'), findsOneWidget);
-      await t.tap(find.text('Restore'));
+      await t.tap(ft('Restore'));
       await settle(t);
       expect((await t.runAsync(() => db.getEpisode(id)))!.positionMs, 42000);
       expect(controller.value.skipStepSeconds, 30);
@@ -574,10 +574,10 @@ void main() {
         ],
       });
       await open(t);
-      await t.ensureVisible(find.text('Import...'));
-      await t.tap(find.text('Import...'));
+      await t.ensureVisible(ft('Import...'));
+      await t.tap(ft('Import...'));
       await settle(t);
-      await t.tap(find.text('Cancel'));
+      await t.tap(ft('Cancel'));
       await settle(t);
       expect((await t.runAsync(() => db.getEpisode(id)))!.positionMs, 0);
     });
@@ -585,16 +585,16 @@ void main() {
     testWidgets('import: a bad file shows a message', (t) async {
       actions.toPick = 'not json';
       await open(t);
-      await t.ensureVisible(find.text('Import...'));
-      await t.tap(find.text('Import...'));
+      await t.ensureVisible(ft('Import...'));
+      await t.tap(ft('Import...'));
       await settle(t);
-      expect(find.text('This is not a valid backup file.'), findsOneWidget);
+      expect(ft('This is not a valid backup file.'), findsOneWidget);
     });
 
     testWidgets('open data folder passes the folder to Explorer', (t) async {
       await open(t);
-      await t.ensureVisible(find.text('Open'));
-      await t.tap(find.text('Open'));
+      await t.ensureVisible(ft('Open'));
+      await t.tap(ft('Open'));
       await settle(t);
       expect(actions.opened, r'C:\data');
     });

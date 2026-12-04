@@ -182,11 +182,14 @@ class AppDatabase extends _$AppDatabase {
     final count = episodes.id.count();
     final added = episodes.addedAt.min();
     final played = episodes.lastPlayedAt.max();
+    final watched = CustomExpression<int>(
+      'SUM(CASE WHEN episodes.watched = 1 THEN 1 ELSE 0 END)',
+    );
     final q =
         select(shows)
             .join([innerJoin(episodes, episodes.showId.equalsExp(shows.id))])
           ..where(episodes.missing.equals(false))
-          ..addColumns([count, added, played])
+          ..addColumns([count, added, played, watched])
           ..groupBy([shows.id])
           ..orderBy([OrderingTerm.asc(shows.name)]);
     return q.watch().map(
@@ -197,6 +200,7 @@ class AppDatabase extends _$AppDatabase {
             r.read(count) ?? 0,
             addedAt: r.read(added),
             lastPlayedAt: r.read(played),
+            watchedCount: r.read(watched) ?? 0,
           ),
       ],
     );
@@ -622,9 +626,17 @@ class ShowWithCount {
     this.episodeCount, {
     this.addedAt,
     this.lastPlayedAt,
+    this.watchedCount = 0,
   });
   final Show show;
   final int episodeCount;
+
+  /// Episodes marked watched; for the poster's watched state.
+  final int watchedCount;
+
+  /// 0..1 share of present episodes that are watched.
+  double get watchedFraction =>
+      episodeCount == 0 ? 0 : (watchedCount / episodeCount).clamp(0.0, 1.0);
 
   /// When the show's first episode was added; for the 'Recently added' sort.
   final DateTime? addedAt;

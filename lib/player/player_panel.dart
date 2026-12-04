@@ -93,12 +93,8 @@ class PlayerPanel extends StatelessWidget {
     final theme = Theme.of(context);
     return Material(
       color: Ui.surfaceHigh,
-      elevation: 10,
-      shadowColor: Colors.black,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Ui.rLg),
-        side: const BorderSide(color: Ui.outline),
-      ),
+      elevation: 0,
+      shape: const RoundedRectangleBorder(side: BorderSide(color: Ui.outline)),
       clipBehavior: Clip.antiAlias,
       child: SizedBox(
         width: 340,
@@ -239,7 +235,6 @@ class PlayerPanel extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: Ui.selected,
-                    borderRadius: BorderRadius.circular(Ui.rSm),
                     border: Border.all(color: Ui.outline),
                   ),
                   child: Text(
@@ -284,7 +279,7 @@ class _Header extends StatelessWidget {
           else
             const SizedBox(width: Ui.s2),
           Expanded(
-            child: Text(title, style: Theme.of(context).textTheme.titleSmall),
+            child: Caps(title, style: Theme.of(context).textTheme.labelLarge),
           ),
           IconButton(
             tooltip: 'Close (Esc)',

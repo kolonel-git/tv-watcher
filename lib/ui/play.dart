@@ -7,6 +7,8 @@ import '../player/player_page.dart';
 import '../settings/settings_controller.dart';
 import '../settings/user_settings.dart';
 import '../watch/watch_logic.dart';
+import 'instrument_widgets.dart';
+import 'theme.dart';
 
 /// Opens the player for [e], resuming from the saved position unless
 /// [fromStart] is set. Progress is saved back to the database.
@@ -67,12 +69,12 @@ Future<bool?> askResume(BuildContext context, Duration at) => showDialog<bool>(
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context, false),
-        child: const Text('Start over'),
+        child: const Caps('Start over'),
       ),
       FilledButton(
         autofocus: true,
         onPressed: () => Navigator.pop(context, true),
-        child: const Text('Resume'),
+        child: const Caps('Resume'),
       ),
     ],
   ),
@@ -112,7 +114,16 @@ Future<void> showFileProblem(
   final rescan = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: Text(offline ? 'Folder not reachable' : 'File not found'),
+      backgroundColor: Ui.alert,
+      shape: const RoundedRectangleBorder(side: BorderSide(color: Ui.accent)),
+      title: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const HazardStrip(),
+          const SizedBox(height: 12),
+          Caps(offline ? 'Folder not reachable' : 'File not found'),
+        ],
+      ),
       content: Text(
         offline
             ? 'The library folder is not available:\n${folder?.path}\n\n'
@@ -123,13 +134,13 @@ Future<void> showFileProblem(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),
-          child: const Text('Close'),
+          child: const Caps('Close'),
         ),
         if (!offline && folder != null)
           FilledButton(
             autofocus: true,
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Rescan'),
+            child: const Caps('Rescan'),
           ),
       ],
     ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/database.dart';
 import 'artwork.dart';
+import 'instrument_widgets.dart';
 import 'theme.dart';
 
 /// Backdrop, title, meta line, synopsis and the main Play button.
@@ -39,6 +40,10 @@ class ShowHero extends StatelessWidget {
             cacheWidth: 1600,
             placeholderIcon: Icons.tv,
           ),
+          // A plain tint over the backdrop, clipped to the hero. (A
+          // multiply colour filter tinted transparent areas beyond the
+          // hero, which showed as a blue wash over the episode list.)
+          ColoredBox(color: Ui.blueDeep.withValues(alpha: 0.3)),
           DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -71,16 +76,20 @@ class ShowHero extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  show.tmdbName ?? show.name,
-                  style: theme.textTheme.displaySmall?.copyWith(
-                    fontWeight: FontWeight.w800,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 820),
+                  child: ErodedText(
+                    Ui.caps(show.tmdbName ?? show.name),
+                    style: theme.textTheme.displaySmall!.copyWith(
+                      color: const Color(0xFFC8C8C4),
+                    ),
+                    maxLines: 2,
                   ),
                 ),
-                const SizedBox(height: 6),
-                Text(
+                const SizedBox(height: 10),
+                Caps(
                   meta,
-                  style: theme.textTheme.bodyMedium?.copyWith(color: Ui.muted),
+                  style: theme.textTheme.labelLarge?.copyWith(color: Ui.muted),
                 ),
                 const SizedBox(height: 12),
                 ConstrainedBox(
@@ -98,7 +107,7 @@ class ShowHero extends StatelessWidget {
                 FilledButton.icon(
                   onPressed: onPlay,
                   icon: const Icon(Icons.play_arrow),
-                  label: Text(playLabel),
+                  label: Caps(playLabel),
                 ),
               ],
             ),

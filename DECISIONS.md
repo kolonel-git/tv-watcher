@@ -104,3 +104,39 @@ A throwaway entry point set each property on a real player and read it back: `sp
 
 ## D34 Loading placeholders (9c)
 Home and show page showed a blank screen until their first database emission. They now show a small spinner. The DB is local so this is a flicker fix, not a progress bar.
+
+## D35 UI rework: Instrument readout, a theme change only (UI branch)
+Chosen from four reskin mockups (`design/mockups/`). The layout, components and behaviour of every screen are unchanged; only tokens, type, shapes and a few component visuals change. Branch `ui/instrument-readout`. See DESIGN.md.
+
+## D36 Two accents with fixed roles (UI branch)
+Pink = action and attention; blue = state and data (D35's style guide allowed pink only; blue was added at the product owner's request). Danger is a separate warm red-orange so destructive buttons are never confused with the pink primary. Blue fills use `#3D7BEA`: the first mockup's deep blue `#26499A` measured about 1.6:1 against the empty cell track, so it is limited to tints. Green status and amber attention were dropped.
+
+## D37 Square, flat, framed (UI branch)
+All radii are 0. No shadows: menus, dialogs, snackbars and the panel are solid `#090A0C` with a 1px `#3A3D42` outline. Hover or focus on tiles draws pink corner brackets plus a pink frame instead of scaling the tile.
+
+## D38 Fonts and case (UI branch)
+IBM Plex Mono (UI) and Anton (show title only) are bundled under SIL OFL; Poppins was removed. Functional text never goes below 11px (the style guide's 9-10px labels were rejected). Chrome labels are uppercase through the `Caps` widget (Flutter has no text-transform); user content is never changed. Subtitles keep their own typeface because they are user-styleable and dialogue reads poorly in monospace.
+
+## D39 Cells are a look, not a behaviour (UI branch)
+Progress, sliders and the seek bar are drawn as square cells (`CellProgress`, `CellSliderTrackShape`); values stay continuous and keyboard and drag behaviour are unchanged. Switches are a custom `InstrumentSwitch` because Material's switch cannot be square. `Slider`, `LinearProgressIndicator` and `Switch` are no longer used for visible UI.
+
+## D40 Posters carry meaning (UI branch)
+A fully watched show is greyscale with a WATCHED badge, a part-watched show gets a thin pink cell strip, anything else keeps its colour; no scanlines or duotone over artwork (the critique found greyscale-for-all hurt recognition). `ShowWithCount.watchedFraction` comes from one extra `SUM(watched)` in the existing home query; no per-show queries.
+
+## D41 The volume cone changes colour (UI branch)
+The explicit red-to-yellow exception is replaced, at the product owner's request, by square bars from blue (quiet) to pink (loud). Shape, vertical centring on the volume icon, wheel and drag behaviour are unchanged.
+
+## D42 The show title is eroded Anton (UI branch)
+`ErodedText` cuts a fixed fine speckle out of the glyphs with a `ShaderMask` and a once-built noise image; if the image cannot be built it falls back to plain text. Max two lines, ellipsis beyond. It is the one loud element per screen and is used only on the show page hero.
+
+## D43 Contrast numbers (UI branch)
+`muted` is 5.5:1 on the background (the old comment claimed 7:1) and text on pink is 5.5:1; the tests now assert 4.5:1 for muted, dim, text on pink and blue text on the background. Blue text values were chosen to pass the same bar.
+
+## D44 Tests read like the screen (UI branch)
+Uppercase chrome would have forced hundreds of exact-string edits, so `test/support.dart` has `ft(...)`, a case-insensitive text finder. Switch tests find `InstrumentSwitch`; progress tests find `CellProgress`.
+
+## D45 Mockup features deferred (UI branch)
+Not built: scanline texture and its Settings switch, terminal title bars with × on dialogs, the seek-bar hover time tooltip and chapter ticks (belongs with Sprint 10), the blinking block caret in search. The hazard stripe is on the home note and the File not found dialog.
+
+## D46 Show-page tint and artwork sharpness (UI branch)
+The hero tint was a multiply `ColorFiltered` around the backdrop; on Windows it also tinted transparent pixels beyond the hero, showing as a blue wash over the episode list. It is now a plain `ColoredBox` at 30% inside the hero's clipped stack. Artwork sharpness: images use `FilterQuality.medium`, poster/continue/episode decode widths were raised (400/512/448 to 640/640/560), new poster downloads are TMDB `w500` instead of `w342` (existing cached posters stay `w342` until their metadata is refreshed). The eroded title speckle was thinned (fewer, finer specks) because the heavy noise read as low resolution.

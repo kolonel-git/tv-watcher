@@ -23,6 +23,8 @@ flutter run -d windows
 
 Or double-click `run_tv_watcher.cmd` (a Desktop shortcut to it works): it runs `flutter pub get` (fetches new packages) and then builds the latest source. In its window: `r` hot reload, `R` hot restart, `q` quit. Close a running copy first. Full rerun only for pubspec, native or DB schema changes.
 
+For everyday use, double-click `update_tv_watcher.cmd` once (or `powershell -ExecutionPolicy Bypass -File tools\install_windows.ps1`): it builds the release, installs it to `%LOCALAPPDATA%\Programs\TV Watcher` (with your `.env`) and puts a **TV Watcher** shortcut on the desktop. The shortcut opens the built app instantly, with no console and no build. Run it again after source changes to update; `-SkipBuild` reinstalls the last release build. The installed copy and dev runs share the same database in Documents.
+
 ## Test
 
 ```

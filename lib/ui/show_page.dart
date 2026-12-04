@@ -214,7 +214,7 @@ class _ShowPageState extends State<ShowPage> {
       child: TextButton.icon(
         onPressed: _selected.isEmpty ? null : onTap,
         icon: Icon(icon, size: 18),
-        label: Text(label),
+        label: Caps(label),
       ),
     );
     return Material(
@@ -235,13 +235,13 @@ class _ShowPageState extends State<ShowPage> {
                 onPressed: () => setState(() {
                   _selected.addAll(_shown.map((e) => e.id));
                 }),
-                child: const Text('Select all'),
+                child: const Caps('Select all'),
               ),
               TextButton(
                 onPressed: _selected.isEmpty
                     ? null
                     : () => setState(_selected.clear),
-                child: const Text('None'),
+                child: const Caps('None'),
               ),
               const SizedBox(height: 24, child: VerticalDivider(width: 16)),
               Expanded(
@@ -300,11 +300,11 @@ class _ShowPageState extends State<ShowPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: const Caps('Cancel'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Clear'),
+            child: const Caps('Clear'),
           ),
         ],
       ),
@@ -361,30 +361,30 @@ class _ShowPageState extends State<ShowPage> {
                     itemBuilder: (_) => [
                       const PopupMenuItem(
                         value: 'select',
-                        child: Text('Select episodes...'),
+                        child: Caps('Select episodes...'),
                       ),
                       const PopupMenuDivider(),
                       const PopupMenuItem(
                         value: 'show_watched',
-                        child: Text('Mark whole show watched'),
+                        child: Caps('Mark whole show watched'),
                       ),
                       const PopupMenuItem(
                         value: 'show_unwatched',
-                        child: Text('Mark whole show unwatched'),
+                        child: Caps('Mark whole show unwatched'),
                       ),
                       const PopupMenuDivider(),
                       const PopupMenuItem(
                         value: 'clear_meta',
-                        child: Text('Clear metadata...'),
+                        child: Caps('Clear metadata...'),
                       ),
                       if (widget.meta != null) ...const [
                         PopupMenuItem(
                           value: 'rematch',
-                          child: Text('Re-match...'),
+                          child: Caps('Re-match...'),
                         ),
                         PopupMenuItem(
                           value: 'refresh',
-                          child: Text('Refresh metadata'),
+                          child: Caps('Refresh metadata'),
                         ),
                       ],
                     ],
@@ -449,14 +449,17 @@ class _ShowPageState extends State<ShowPage> {
                           padding: const EdgeInsets.fromLTRB(32, 16, 32, 12),
                           child: Row(
                             children: [
-                              Text(
+                              Caps(
                                 'Episodes',
-                                style: Theme.of(context).textTheme.titleLarge,
+                                style: Theme.of(context).textTheme.labelLarge,
                               ),
                               const SizedBox(width: 16),
                               FilterChip(
-                                label: const Text('Hide watched'),
+                                label: const Caps('Hide watched'),
                                 selected: _hideWatched,
+                                side: BorderSide(
+                                  color: _hideWatched ? Ui.blue : Ui.outline,
+                                ),
                                 onSelected: (v) =>
                                     setState(() => _hideWatched = v),
                               ),
@@ -471,7 +474,7 @@ class _ShowPageState extends State<ShowPage> {
                                       : Icons.checklist_rounded,
                                   size: 18,
                                 ),
-                                label: Text(_selecting ? 'Done' : 'Select'),
+                                label: Caps(_selecting ? 'Done' : 'Select'),
                               ),
                               const Spacer(),
                               if (season != null)
@@ -526,26 +529,26 @@ class _ShowPageState extends State<ShowPage> {
                                   itemBuilder: (_) => [
                                     const PopupMenuItem(
                                       value: 'select',
-                                      child: Text('Select this season'),
+                                      child: Caps('Select this season'),
                                     ),
                                     const PopupMenuDivider(),
                                     const PopupMenuItem(
                                       value: 'w',
-                                      child: Text('Mark season watched'),
+                                      child: Caps('Mark season watched'),
                                     ),
                                     const PopupMenuItem(
                                       value: 'u',
-                                      child: Text('Mark season unwatched'),
+                                      child: Caps('Mark season unwatched'),
                                     ),
                                     const PopupMenuDivider(),
                                     const PopupMenuItem(
                                       value: 'clear',
-                                      child: Text('Clear season metadata...'),
+                                      child: Caps('Clear season metadata...'),
                                     ),
                                     if (widget.meta != null)
                                       const PopupMenuItem(
                                         value: 'refetch',
-                                        child: Text('Re-fetch season metadata'),
+                                        child: Caps('Re-fetch season metadata'),
                                       ),
                                   ],
                                 ),
@@ -558,12 +561,12 @@ class _ShowPageState extends State<ShowPage> {
                                   ),
                                   decoration: BoxDecoration(
                                     color: Ui.surface,
-                                    borderRadius: BorderRadius.circular(6),
+                                    borderRadius: BorderRadius.zero,
                                   ),
                                   child: DropdownButtonHideUnderline(
                                     child: DropdownButton<int>(
                                       value: season,
-                                      borderRadius: BorderRadius.circular(6),
+                                      borderRadius: BorderRadius.zero,
                                       items: [
                                         for (final s in seasons)
                                           DropdownMenuItem(
@@ -591,8 +594,14 @@ class _ShowPageState extends State<ShowPage> {
                             children: [
                               for (final sn in seasons)
                                 ChoiceChip(
-                                  label: Text(
+                                  label: Caps(
                                     sn == 0 ? 'Specials' : 'Season $sn',
+                                    style: sn == season
+                                        ? const TextStyle(color: Ui.blue)
+                                        : null,
+                                  ),
+                                  side: BorderSide(
+                                    color: sn == season ? Ui.blue : Ui.outline,
                                   ),
                                   selected: sn == season,
                                   showCheckmark: false,
