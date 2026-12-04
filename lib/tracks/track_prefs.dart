@@ -77,7 +77,10 @@ TrackInfo? pickTrack(List<TrackInfo> available, TrackChoice choice) {
         .where((t) => normalizeLang(t.language) == lang)
         .toList();
   } else if (title == null || title.isEmpty) {
-    return null; // nothing to match on
+    // Nothing to match on, except "an external file": the first one found
+    // for this episode (a hand-loaded file with no language in its name).
+    if (!choice.external) return null;
+    candidates = available.where((t) => t.isExternal).toList();
   } else {
     candidates = available
         .where((t) => t.title?.trim().toLowerCase() == title)

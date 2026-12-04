@@ -8,10 +8,23 @@ import '../tracks/track_prefs.dart';
 /// the page, the settings panel and the V/B shortcuts all agree on what a
 /// "real" track is.
 class TrackCatalog {
-  const TrackCatalog(this._player);
+  TrackCatalog(this._player);
   final Player _player;
 
-  static bool _isReal(String id) => id != 'auto' && id != 'no';
+  /// External subtitle files already loaded into mpv for the current file:
+  /// path -> mpv track id. Loading a file adds a new mpv track each time, so
+  /// a file is loaded once and later picks reuse its track.
+  final Map<String, String> _loadedFiles = {};
+
+  /// mpv track id of an already loaded subtitle file, or null.
+  String? sidOfFile(String path) => _loadedFiles[path];
+
+  void rememberFile(String path, String sid) => _loadedFiles[path] = sid;
+
+  /// New media opened: mpv dropped the external tracks.
+  void forgetFiles() => _loadedFiles.clear();
+
+  bool _isReal(String id) => id != 'auto' && id != 'no';
 
   List<AudioTrack> get audio => [
     for (final t in _player.state.tracks.audio)
@@ -21,7 +34,7 @@ class TrackCatalog {
   /// Embedded subtitle tracks only (external files are listed separately).
   List<SubtitleTrack> get embeddedSubtitles => [
     for (final t in _player.state.tracks.subtitle)
-      if (_isReal(t.id) && !t.uri) t,
+      if (_isReal(t.id) && !t.uri && !_loadedFiles.containsValue(t.id)) t,
   ];
 
   static TrackInfo audioInfo(AudioTrack t) => TrackInfo(

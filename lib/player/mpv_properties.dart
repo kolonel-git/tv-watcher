@@ -17,4 +17,16 @@ class MpvProperties {
       debugPrint('mpv set $name failed: $e');
     }
   }
+
+  /// Current value, or null when not available.
+  Future<String?> get(String name) async {
+    final p = _player.platform;
+    if (p is! NativePlayer) return null;
+    try {
+      return await p.getProperty(name);
+    } catch (e) {
+      debugPrint('mpv get $name failed: $e');
+      return null;
+    }
+  }
 }

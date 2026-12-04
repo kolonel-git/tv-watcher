@@ -111,6 +111,19 @@ void main() {
       expect(pickTrack([t('2', title: 'Sub')], c), isNull);
     });
 
+    test('bare external choice picks the first external file', () {
+      const c = TrackChoice(mode: ChoiceMode.track, external: true);
+      expect(
+        pickTrack([
+          t('1', lang: 'eng'),
+          const TrackInfo(id: '/a.srt', isExternal: true),
+          const TrackInfo(id: '/b.srt', isExternal: true),
+        ], c)!.id,
+        '/a.srt',
+      );
+      expect(pickTrack([t('1', lang: 'eng')], c), isNull);
+    });
+
     test('language-less and title-less choice matches nothing', () {
       expect(
         pickTrack(tracks, const TrackChoice(mode: ChoiceMode.track)),

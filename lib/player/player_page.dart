@@ -262,6 +262,7 @@ class _PlayerPageState extends State<PlayerPage> implements PlayerCommands {
     _gate.begin(start);
     _applyOptions(_opts.forNewFile());
     _tracksApplied = false;
+    _tracksOf.forgetFiles();
     _externalList = const [];
     _externalSubs = findExternalSubtitles(path).then((list) {
       if (mounted) setState(() => _externalList = list);
@@ -324,12 +325,10 @@ class _PlayerPageState extends State<PlayerPage> implements PlayerCommands {
       ], sc);
       if (picked == null) return;
       if (picked.isExternal) {
-        await _player.setSubtitleTrack(
-          SubtitleTrack.uri(
-            picked.id,
-            title: picked.title,
-            language: picked.language,
-          ),
+        await _selectFile(
+          picked.id,
+          title: picked.title,
+          language: picked.language,
         );
       } else {
         final t = _player.state.tracks.subtitle.firstWhere(
@@ -381,18 +380,45 @@ class _PlayerPageState extends State<PlayerPage> implements PlayerCommands {
     );
   }
 
+  /// Shows an external subtitle file. The first pick loads it into mpv;
+  /// later picks switch to the track it made, so no duplicate tracks pile up.
+  Future<void> _selectFile(
+    String path, {
+    String? title,
+    String? language,
+  }) async {
+    final sid = _tracksOf.sidOfFile(path);
+    if (sid != null) {
+      await _player.setSubtitleTrack(SubtitleTrack(sid, title, language));
+      return;
+    }
+    await _player.setSubtitleTrack(
+      SubtitleTrack.uri(path, title: title, language: language),
+    );
+    final added = await _mpv.get('sid');
+    if (added != null && added != 'no' && added != 'auto') {
+      _tracksOf.rememberFile(path, added);
+    }
+  }
+
+  /// True when [path] is the subtitle on screen (fresh load or reused track).
+  bool _isFileSelected(String path) {
+    final cur = _player.state.track.subtitle;
+    return cur.uri ? cur.id == path : _tracksOf.sidOfFile(path) == cur.id;
+  }
+
   Future<void> _pickExternalSubtitle(ExternalSub e) async {
     _tracksApplied = true;
-    await _player.setSubtitleTrack(
-      SubtitleTrack.uri(e.path, title: e.title, language: e.language),
-    );
+    await _selectFile(e.path, title: e.title, language: e.language);
     setState(() {});
     await _rememberSubtitle(
       TrackChoice.fromTrack(TrackCatalog.externalInfo(e)),
     );
   }
 
-  /// One-off subtitle file chosen by hand. Not remembered for the show.
+  /// Subtitle file chosen by hand. The file itself is one-off, but "an
+  /// external subtitle (in this language)" is remembered for the show, so
+  /// later episodes pick their own matching file from the season folder.
   Future<void> _loadSubtitleFile() async {
     final file = await FilePicker.pickFile(
       type: FileType.custom,
@@ -402,11 +428,26 @@ class _PlayerPageState extends State<PlayerPage> implements PlayerCommands {
     if (path == null) return;
     _tracksApplied = true;
     final guess = matchLooseSubtitleName(path);
-    await _player.setSubtitleTrack(
-      SubtitleTrack.uri(path, title: guess?.title, language: guess?.language),
-    );
+    await _selectFile(path, title: guess?.title, language: guess?.language);
+    // List it with the found files so it can be picked again from the menu.
+    if (!_externalList.any((e) => e.path == path)) {
+      _externalList = [
+        ..._externalList,
+        ExternalSub(path: path, language: guess?.language, title: guess?.title),
+      ];
+    }
     setState(() {});
     _focus.requestFocus();
+    await _rememberSubtitle(
+      TrackChoice.fromTrack(
+        TrackInfo(
+          id: path,
+          title: guess?.title,
+          language: guess?.language,
+          isExternal: true,
+        ),
+      ),
+    );
   }
 
   List<PanelOption> _audioOptions() {
@@ -446,7 +487,7 @@ class _PlayerPageState extends State<PlayerPage> implements PlayerCommands {
       for (var i = 0; i < _externalList.length; i++)
         PanelOption(
           label: TrackCatalog.externalInfo(_externalList[i]).label(i),
-          selected: cur.uri && cur.id == _externalList[i].path,
+          selected: _isFileSelected(_externalList[i].path),
           onTap: () => _pickExternalSubtitle(_externalList[i]),
         ),
     ];
