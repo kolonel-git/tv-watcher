@@ -1,5 +1,9 @@
+import 'dart:io';
+
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:tv_watcher/data/database.dart';
 import 'package:tv_watcher/library/scanner.dart';
 
@@ -103,5 +107,108 @@ void main() {
     await db.removeFolder(folder.id);
     expect(await db.select(db.episodes).get(), isEmpty);
     expect(await db.select(db.shows).get(), isEmpty);
+  });
+
+  group('checkFolder', () {
+    Future<FolderState> check(String path, Set<String> existing) =>
+        checkFolder(path, dirExists: (d) async => existing.contains(d));
+
+    test('present folder', () async {
+      expect(await check(r'D:\TV\Show', {r'D:\TV\Show'}), FolderState.present);
+    });
+    test('deleted folder on a drive that is still there', () async {
+      expect(await check(r'D:\TV\Show', {r'D:\TV'}), FolderState.deleted);
+    });
+    test('unplugged drive or offline share changes nothing', () async {
+      expect(await check(r'E:\TV\Show', {r'D:\TV'}), FolderState.offline);
+      expect(await check(r'E:\Show', <String>{}), FolderState.offline);
+    });
+    test('a drive root is never treated as deleted', () async {
+      expect(await check(r'E:', <String>{}), FolderState.offline);
+    });
+  });
+
+  group('deleted library folder (real disk)', () {
+    late Directory tmp;
+    setUp(() async => tmp = await Directory.systemTemp.createTemp('tvw_lib_'));
+    tearDown(() async {
+      if (await tmp.exists()) await tmp.delete(recursive: true);
+    });
+
+    test('is removed with its shows; other folders stay', () async {
+      final a = Directory(p.join(tmp.path, 'ShowA'))..createSync();
+      final b = Directory(p.join(tmp.path, 'ShowB'))..createSync();
+      File(p.join(a.path, 'Show A S01E01.mkv')).writeAsStringSync('x');
+      File(p.join(b.path, 'Show B S01E01.mkv')).writeAsStringSync('x');
+      await db.addFolder(a.path);
+      await db.addFolder(b.path);
+      for (final f in await db.select(db.libraryFolders).get()) {
+        if (f.path.startsWith(tmp.path)) await scanFolder(db, f);
+      }
+      expect((await db.watchShows().first).length, 2);
+
+      a.deleteSync(recursive: true);
+      final fa = (await db.select(db.libraryFolders).get()).firstWhere(
+        (f) => f.path == a.path,
+      );
+      final r = await scanFolder(db, fa);
+
+      expect(r.folderRemoved, isTrue);
+      final folders = await db.select(db.libraryFolders).get();
+      expect(folders.any((f) => f.path == a.path), isFalse);
+      expect((await db.watchShows().first).map((s) => s.show.name), ['Show B']);
+    });
+
+    test('unreachable drive leaves everything in place', () async {
+      await db.addFolder(r'Q:\nowhere\Show');
+      final f = (await db.select(db.libraryFolders).get()).firstWhere(
+        (f) => f.path.startsWith('Q:'),
+      );
+      final r = await scanFolder(db, f);
+      expect(r.skippedOffline, isTrue);
+      expect(r.folderRemoved, isFalse);
+      expect(
+        (await db.select(db.libraryFolders).get()).any((x) => x.id == f.id),
+        isTrue,
+      );
+    });
+  });
+
+  group('addFolder overlaps', () {
+    test('a folder inside an existing one is not added again', () async {
+      final id = await db.addFolder('$root\\Show A');
+      expect(id, folder.id);
+      expect((await db.select(db.libraryFolders).get()).length, 1);
+    });
+
+    test('same folder twice gives one row', () async {
+      await db.addFolder(root);
+      expect((await db.select(db.libraryFolders).get()).length, 1);
+    });
+
+    test('a parent absorbs the folders under it and keeps progress', () async {
+      final childId = await db.addFolder(r'D:\TV\Show A');
+      await db.addFolder(r'D:\TV\Show B');
+      final child = (await db.select(db.libraryFolders).get()).firstWhere(
+        (f) => f.id == childId,
+      );
+      await scanFolder(
+        db,
+        child,
+        listFiles: (_) async => [r'D:\TV\Show A\Show A S01E01.mkv'],
+      );
+      final ep = (await db.select(db.episodes).get()).single;
+      await (db.update(db.episodes)..where((e) => e.id.equals(ep.id))).write(
+        const EpisodesCompanion(positionMs: Value(4242)),
+      );
+
+      final parentId = await db.addFolder(r'D:\TV');
+
+      final folders = await db.select(db.libraryFolders).get();
+      expect(folders.map((f) => f.path).toSet(), {root, r'D:\TV'});
+      final moved = (await db.select(db.episodes).get()).single;
+      expect(moved.folderId, parentId);
+      expect(moved.positionMs, 4242);
+    });
   });
 }

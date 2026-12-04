@@ -73,7 +73,7 @@ void main() {
       MaterialApp(theme: ThemeData.dark(useMaterial3: true), home: home);
 
   testWidgets('home shows empty state with no shows', (t) async {
-    await t.pumpWidget(app(HomePage(db: db)));
+    await t.pumpWidget(app(HomePage(db: db, scan: noScan)));
     await settle(t);
     expect(ft('Your library is empty'), findsOneWidget);
   });
@@ -88,7 +88,7 @@ void main() {
     await addShow('Beta', {
       1: ['One'],
     }, status: 'ambiguous');
-    await t.pumpWidget(app(HomePage(db: db)));
+    await t.pumpWidget(app(HomePage(db: db, scan: noScan)));
     await settle(t);
 
     expect(find.byType(PosterCard), findsNWidgets(2));
@@ -194,7 +194,7 @@ void main() {
     final eps = (await t.runAsync(() => db.watchEpisodesOfShow(id).first))!;
     await db.saveProgress(eps[1].id, positionMs: 754000, durationMs: 1500000);
 
-    await t.pumpWidget(app(HomePage(db: db)));
+    await t.pumpWidget(app(HomePage(db: db, scan: noScan)));
     await settle(t);
 
     expect(ft('Continue watching'), findsOneWidget);
@@ -208,7 +208,7 @@ void main() {
     await addShow('Zeta', {
       1: ['One'],
     });
-    await t.pumpWidget(app(HomePage(db: db)));
+    await t.pumpWidget(app(HomePage(db: db, scan: noScan)));
     await settle(t);
     expect(ft('Continue watching'), findsNothing);
   });
@@ -414,7 +414,7 @@ void main() {
     await addShow('Bravo Show', {
       1: ['y'],
     });
-    await t.pumpWidget(app(HomePage(db: db, meta: null)));
+    await t.pumpWidget(app(HomePage(db: db, meta: null, scan: noScan)));
     await settle(t);
     expect(ft('Alpha Show'), findsWidgets);
     expect(ft('Bravo Show'), findsWidgets);
