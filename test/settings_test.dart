@@ -436,7 +436,7 @@ void main() {
           );
       Future<double> width(PosterSize size) async {
         final c = SettingsController.memory(db, UserSettings(posterSize: size));
-        await t.pumpWidget(scoped(c, HomePage(db: db)));
+        await t.pumpWidget(scoped(c, HomePage(db: db, scan: noScan)));
         await settle(t);
         final grid = t.widget<SliverGrid>(find.byType(SliverGrid));
         return (grid.gridDelegate as SliverGridDelegateWithMaxCrossAxisExtent)
@@ -450,7 +450,7 @@ void main() {
     testWidgets('home: sort menu change is saved in settings', (t) async {
       bigScreen(t);
       final c = SettingsController.memory(db);
-      await t.pumpWidget(scoped(c, HomePage(db: db)));
+      await t.pumpWidget(scoped(c, HomePage(db: db, scan: noScan)));
       await settle(t);
       await t.tap(find.byTooltip('Sort'));
       await settle(t);
@@ -466,7 +466,7 @@ void main() {
       t.platformDispatcher.textScaleFactorTestValue = 0.5;
       addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
       final c = SettingsController.memory(db);
-      await t.pumpWidget(scoped(c, HomePage(db: db)));
+      await t.pumpWidget(scoped(c, HomePage(db: db, scan: noScan)));
       await settle(t);
       await t.tap(find.byTooltip('Library'));
       await settle(t);

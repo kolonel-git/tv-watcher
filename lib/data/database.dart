@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:path/path.dart' as p;
 
 import '../tracks/track_prefs.dart';
 import '../watch/watch_logic.dart';
@@ -154,10 +155,35 @@ class AppDatabase extends _$AppDatabase {
   // ---- folders ----
   Stream<List<LibraryFolder>> watchFolders() => select(libraryFolders).watch();
 
-  Future<int> addFolder(String path) => into(libraryFolders).insert(
-    LibraryFoldersCompanion.insert(path: path),
-    mode: InsertMode.insertOrIgnore,
-  );
+  /// Adds a library folder. Overlaps are resolved so a file belongs to one
+  /// folder only:
+  /// - a folder already covered by an existing one is not added again
+  ///   (returns the id of the covering folder);
+  /// - a new parent absorbs the folders under it: their episodes (with
+  ///   watch progress) move to the parent and the child rows are removed.
+  Future<int> addFolder(String path) async {
+    final all = await select(libraryFolders).get();
+    for (final f in all) {
+      if (_samePath(f.path, path) || _isInside(path, f.path)) return f.id;
+    }
+    final id = await into(libraryFolders).insert(
+      LibraryFoldersCompanion.insert(path: path),
+      mode: InsertMode.insertOrIgnore,
+    );
+    for (final f in all) {
+      if (!_isInside(f.path, path)) continue;
+      await (update(episodes)..where((e) => e.folderId.equals(f.id))).write(
+        EpisodesCompanion(folderId: Value(id)),
+      );
+      await (delete(libraryFolders)..where((x) => x.id.equals(f.id))).go();
+    }
+    return id;
+  }
+
+  static bool _samePath(String a, String b) =>
+      p.equals(p.normalize(a), p.normalize(b));
+  static bool _isInside(String child, String parent) =>
+      p.isWithin(p.normalize(parent), p.normalize(child));
 
   Future<LibraryFolder?> folderById(int id) =>
       (select(libraryFolders)..where((f) => f.id.equals(id))).getSingleOrNull();

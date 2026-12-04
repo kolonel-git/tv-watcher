@@ -12,6 +12,7 @@ class ScanResult {
     required this.missing,
     required this.unsorted,
     this.skippedOffline = false,
+    this.folderRemoved = false,
   });
   final int added;
   final int missing;
@@ -19,6 +20,26 @@ class ScanResult {
 
   /// Folder not reachable (e.g. drive missing): nothing was changed.
   final bool skippedOffline;
+
+  /// The folder itself was deleted from disk (its drive is still there), so
+  /// it and its shows were removed from the library.
+  final bool folderRemoved;
+}
+
+/// What a missing library folder means. A drive that is gone (unplugged,
+/// share offline) is [offline] and must change nothing; a folder deleted on
+/// a drive that is still there is [deleted].
+enum FolderState { present, offline, deleted }
+
+Future<FolderState> checkFolder(
+  String root, {
+  Future<bool> Function(String path)? dirExists,
+}) async {
+  final exists = dirExists ?? (d) => Directory(d).exists();
+  if (await exists(root)) return FolderState.present;
+  final parent = p.dirname(root);
+  if (parent == root) return FolderState.offline; // a drive root itself
+  return await exists(parent) ? FolderState.deleted : FolderState.offline;
 }
 
 /// Lists video files under [root] (read-only). Returns absolute paths.
@@ -41,13 +62,26 @@ Future<ScanResult> scanFolder(
   Future<List<String>> Function(String root)? listFiles,
 }) async {
   final root = folder.path;
-  if (listFiles == null && !await Directory(root).exists()) {
-    return const ScanResult(
-      added: 0,
-      missing: 0,
-      unsorted: 0,
-      skippedOffline: true,
-    );
+  if (listFiles == null) {
+    switch (await checkFolder(root)) {
+      case FolderState.present:
+        break;
+      case FolderState.offline:
+        return const ScanResult(
+          added: 0,
+          missing: 0,
+          unsorted: 0,
+          skippedOffline: true,
+        );
+      case FolderState.deleted:
+        await db.removeFolder(folder.id);
+        return const ScanResult(
+          added: 0,
+          missing: 0,
+          unsorted: 0,
+          folderRemoved: true,
+        );
+    }
   }
   final files = await (listFiles ?? listVideoFiles)(root);
   final found = files.toSet();

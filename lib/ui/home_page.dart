@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
@@ -19,8 +21,12 @@ export '../settings/user_settings.dart' show ShowSort;
 
 /// Home: poster grid of all shows. Owns scan + metadata sync orchestration.
 class HomePage extends StatefulWidget {
-  const HomePage({super.key, required this.db, this.meta});
+  const HomePage({super.key, required this.db, this.meta, this.scan});
   final AppDatabase db;
+
+  /// Folder scan used by the startup and routine checks. Tests replace it
+  /// so fake library folders are not checked against the real disk.
+  final Future<ScanResult> Function(AppDatabase db, LibraryFolder folder)? scan;
 
   /// Null when no TMDB token is configured: library works without artwork.
   final MetadataService? meta;
@@ -38,8 +44,13 @@ class _HomePageState extends State<HomePage> {
   /// Used only when there is no settings scope (widget tests).
   ShowSort _fallbackSort = ShowSort.name;
 
+  /// How often the library is checked for deleted or moved files.
+  static const _checkEvery = Duration(minutes: 1);
+  Timer? _checkTimer;
+
   @override
   void dispose() {
+    _checkTimer?.cancel();
     _search.dispose();
     super.dispose();
   }
@@ -52,7 +63,10 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
-    _rescan(quiet: true);
+    _rescan(quiet: true, syncAlways: true);
+    // Routine check: deleted files and folders disappear without a manual
+    // rescan. Read-only, and quiet unless something was removed.
+    _checkTimer = Timer.periodic(_checkEvery, (_) => _rescan(quiet: true));
   }
 
   Future<void> _addFolder() async {
@@ -62,22 +76,38 @@ class _HomePageState extends State<HomePage> {
     await _rescan();
   }
 
-  Future<void> _rescan({bool quiet = false}) async {
+  Future<void> _rescan({bool quiet = false, bool syncAlways = false}) async {
     if (_scanning) return;
-    setState(() => _scanning = true);
+    _scanning = true;
+    if (!quiet) setState(() {});
     var added = 0, missing = 0, offline = 0;
+    final removed = <String>[];
     try {
       for (final f in await db.select(db.libraryFolders).get()) {
-        final r = await scanFolder(db, f);
+        final r = await (widget.scan ?? scanFolder)(db, f);
         added += r.added;
         missing += r.missing;
         if (r.skippedOffline) offline++;
+        if (r.folderRemoved) removed.add(f.path);
       }
     } finally {
-      if (mounted) setState(() => _scanning = false);
+      _scanning = false;
+      if (mounted && !quiet) setState(() {});
     }
-    await _syncMetadata();
-    if (!quiet && mounted) {
+    // A routine check only goes to the network when something new appeared.
+    if (!quiet || syncAlways || added > 0) await _syncMetadata();
+    if (!mounted) return;
+    if (removed.isNotEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            removed.length == 1
+                ? 'Folder deleted from disk, removed from library: ${removed.first}'
+                : '${removed.length} deleted folders removed from the library',
+          ),
+        ),
+      );
+    } else if (!quiet) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
